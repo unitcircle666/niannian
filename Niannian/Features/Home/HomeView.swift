@@ -3,6 +3,7 @@ import SwiftData
 
 struct HomeView: View {
     @Environment(\.modelContext) private var context
+    @Query(sort: \Reminder.dueDate, order: .forward) private var reminders: [Reminder]
     @State private var vm: HomeViewModel?
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
     @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
@@ -27,16 +28,16 @@ struct HomeView: View {
                 fab
             }
             .navigationBarHidden(true)
-            .task {
+            .task(id: reminders) {
                 if vm == nil {
                     let repo = ReminderRepository(context: context)
                     let calc = NextOccurrenceCalculator(converter: LunarConverter())
                     vm = HomeViewModel(repo: repo, calculator: calc)
                 }
-                try? vm?.reload()
+                vm?.reload(reminders: reminders)
             }
             .sheet(isPresented: $showingCompose) {
-                ComposeSheet(onSaved: { try? vm?.reload() })
+                ComposeSheet()
                     .presentationDetents([.medium, .large])
             }
             .overlay { PetalConfetti(trigger: confettiTrigger) }
@@ -161,7 +162,7 @@ struct HomeView: View {
         confettiTrigger &+= 1
         toastVisible = true
         try? vm?.complete(r)
-        try? vm?.reload()
+        // grouped 由 @Query 变化驱动 .task(id: reminders) 自动 reload,无需手动
         Task {
             let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
             await scheduler.cancel(reminderId: reminderId)

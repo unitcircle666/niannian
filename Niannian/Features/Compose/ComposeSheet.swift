@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ComposeSheet: View {
-    let onSaved: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
@@ -161,7 +160,6 @@ struct ComposeSheet: View {
         guard let vm = vm else { return }
         do {
             try vm.save()
-            onSaved()
             dismiss()
         } catch {
             titleHasError = true
@@ -170,5 +168,5 @@ struct ComposeSheet: View {
 }
 
 #Preview {
-    ComposeSheet(onSaved: {})
+    ComposeSheet()
 }

@@ -20,12 +20,13 @@ final class HomeViewModel {
         self.now = now
     }
 
-    func reload() throws {
-        let all = try repo.all()
+    /// 接受由 @Query 提供的 reminders 数组,重算 grouped。
+    /// 不自己 fetch,避免与 SwiftData 自动响应链脱钩。
+    func reload(reminders: [Reminder]) {
         var result: [HomeSection: [Reminder]] = [:]
         let nowDate = now()
         let cal = Calendar(identifier: .gregorian)
-        for r in all {
+        for r in reminders {
             guard let occurrence = calculator.next(after: nowDate, dueDate: r.dueDate, type: r.type, calendarKind: r.calendarKind) else { continue }
             let days = DaysUntil.days(from: nowDate, to: occurrence)
             let section: HomeSection

@@ -21,14 +21,14 @@ final class HomeViewModelTests: XCTestCase {
     func test_todayReminder_groupedInToday() throws {
         _ = try repo.create(title: "X", type: .once, dueDate: makeDate(2026, 5, 28, 15, 0),
                              calendarKind: .gregorian, notifyAdvanceDays: 0)
-        try vm.reload()
+        vm.reload(reminders: try repo.all())
         XCTAssertEqual(vm.grouped[.today]?.count, 1)
     }
 
     func test_tomorrowReminder_groupedInTomorrow() throws {
         _ = try repo.create(title: "X", type: .once, dueDate: makeDate(2026, 5, 29, 10, 0),
                              calendarKind: .gregorian, notifyAdvanceDays: 0)
-        try vm.reload()
+        vm.reload(reminders: try repo.all())
         XCTAssertEqual(vm.grouped[.tomorrow]?.count, 1)
     }
 
@@ -36,13 +36,13 @@ final class HomeViewModelTests: XCTestCase {
         let r = try repo.create(title: "X", type: .once, dueDate: now,
                                  calendarKind: .gregorian, notifyAdvanceDays: 0)
         try vm.complete(r)
-        try vm.reload()
+        vm.reload(reminders: try repo.all())
         XCTAssertEqual(try repo.all().count, 0)
         // No `grouped[.done]` — there is no done section
     }
 
     func test_emptyRepo_groupedIsEmpty() throws {
-        try vm.reload()
+        vm.reload(reminders: try repo.all())
         XCTAssertTrue(vm.grouped.values.allSatisfy { $0.isEmpty })
     }
 

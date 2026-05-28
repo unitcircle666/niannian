@@ -1,14 +1,27 @@
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
     @AppStorage("settings.showLunar") private var showLunar: Bool = true
+    @Environment(\.openURL) private var openURL
 
     private var shouldShowLunarSection: Bool {
         let langs = Locale.preferredLanguages
         return langs.contains { $0.starts(with: "zh") }
+    }
+
+    private var currentLanguageDisplayName: String {
+        guard let code = Locale.preferredLanguages.first else { return "" }
+        let loc = Locale(identifier: code)
+        return loc.localizedString(forIdentifier: code) ?? code
+    }
+
+    private func openLanguageSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        openURL(url)
     }
 
     var body: some View {
@@ -33,6 +46,12 @@ struct SettingsView: View {
                             title: String(localized: "settings_theme"),
                             value: ThemePalette(rawValue: themeRaw)?.displayName)
                     }
+                    Button(action: openLanguageSettings) {
+                        row(icon: "🌐",
+                            title: String(localized: "settings_language"),
+                            value: currentLanguageDisplayName)
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 if shouldShowLunarSection {
