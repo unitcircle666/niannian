@@ -1,0 +1,72 @@
+name: Niannian
+options:
+  bundleIdPrefix: com.dwy
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+fileGroups:
+  - Niannian.storekit
+
+targets:
+  Niannian:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Niannian
+        excludes:
+          - "**/.gitkeep"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dwy.niannian
+        PRODUCT_NAME: Niannian
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "1.0.0"
+        ENABLE_PREVIEWS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Niannian/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Niannian/Niannian.entitlements
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    scheme:
+      testTargets:
+        - NiannianTests
+      gatherCoverageData: false
+      environmentVariables: []
+      commandLineArguments: {}
+      configVariants: []
+      runConfig:
+        storeKitConfiguration: Niannian.storekit
+
+  NiannianTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: NiannianTests
+        excludes:
+          - "**/.gitkeep"
+    dependencies:
+      - target: Niannian
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dwy.niannian.tests
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Niannian.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Niannian"

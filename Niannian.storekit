@@ -1,0 +1,37 @@
+{
+  "identifier" : "8F4DCAF1-1234-5678-90AB-CDEF12345678",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "NIAN001",
+      "localizations" : [
+        {
+          "description" : "解锁全部主题色与提示音",
+          "displayName" : "念念 永久解锁",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Unlock all themes and sounds",
+          "displayName" : "Niannian Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "niannian.lifetime",
+      "referenceName" : "Niannian Lifetime Unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_compatibilityTimeRate" : 1,
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
