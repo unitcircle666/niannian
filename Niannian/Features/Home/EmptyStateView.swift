@@ -1,16 +1,18 @@
 import SwiftUI
 
 struct EmptyStateView: View {
+    let theme: ThemePalette
+
     var body: some View {
         VStack(spacing: 24) {
             Circle()
                 .fill(LinearGradient(
-                    colors: [ColorTokens.birthdayBg, Color(hex: 0xFBE6E8)],
+                    colors: [theme.primary.opacity(0.35), theme.primary.opacity(0.15)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ))
                 .frame(width: 140, height: 140)
-                .overlay(Text("🌷").font(.system(size: 64)))
+                .overlay(symbol)
             Text("home_empty_line1")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(ColorTokens.textPrimary)
@@ -22,6 +24,16 @@ struct EmptyStateView: View {
         }
         .padding(.horizontal, 32)
     }
+
+    @ViewBuilder private var symbol: some View {
+        if theme.isDecorative {
+            Text("🌷").font(.system(size: 64))
+        } else {
+            Image(systemName: "tray")
+                .font(.system(size: 52, weight: .light))
+                .foregroundStyle(theme.primaryDeep)
+        }
+    }
 }
 
-#Preview { EmptyStateView().background(ColorTokens.scaffold) }
+#Preview { EmptyStateView(theme: .slate).background(ColorTokens.scaffold) }

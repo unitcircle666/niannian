@@ -4,10 +4,13 @@ import UniformTypeIdentifiers
 
 struct ExportImportView: View {
     @Environment(\.modelContext) private var context
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @State private var exportedURL: URL?
     @State private var showingShare = false
     @State private var showingImporter = false
     @State private var importSummary: String?
+
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
     var body: some View {
         ScrollView {
@@ -30,7 +33,7 @@ struct ExportImportView: View {
                         .padding(.vertical, 14)
                         .background(
                             LinearGradient(
-                                colors: [ThemePalette.pink.primary, ThemePalette.pink.primaryDeep],
+                                colors: [theme.primary, theme.primaryDeep],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )

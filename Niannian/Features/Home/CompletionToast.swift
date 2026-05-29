@@ -2,11 +2,12 @@ import SwiftUI
 
 struct CompletionToast: View {
     let visible: Bool
+    let theme: ThemePalette
 
     var body: some View {
         Text("done_toast")
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(ThemePalette.pink.primaryDeep)
+            .foregroundStyle(theme.primaryDeep)
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
             .background(ColorTokens.card)

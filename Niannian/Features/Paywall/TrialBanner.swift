@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TrialBanner: View {
     let daysLeft: Int
+    let theme: ThemePalette
     let onTap: () -> Void
 
     var body: some View {
@@ -11,18 +12,18 @@ struct TrialBanner: View {
             Button(action: onTap) {
                 HStack(spacing: 10) {
                     Image(systemName: daysLeft <= 0 ? "lock.fill" : "sparkles")
-                        .foregroundStyle(ThemePalette.pink.primaryDeep)
+                        .foregroundStyle(theme.primaryDeep)
                     Text(messageText(daysLeft: daysLeft))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(ColorTokens.textPrimary)
                     Spacer()
                     Text("trial_banner_cta")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(ThemePalette.pink.primaryDeep)
+                        .foregroundStyle(theme.primaryDeep)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(ThemePalette.pink.primary.opacity(0.15))
+                .background(theme.primary.opacity(0.15))
                 .clipShape(Capsule())
             }
         }

@@ -2,13 +2,16 @@ import SwiftUI
 
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @State private var purchasing = false
     @State private var purchaseFailed = false
+
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [ThemePalette.pink.primary.opacity(0.3), ColorTokens.scaffold],
+                colors: [theme.primary.opacity(0.3), ColorTokens.scaffold],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -17,9 +20,9 @@ struct PaywallView: View {
             VStack(spacing: 24) {
                 Spacer().frame(height: 40)
 
-                Image(systemName: "heart.circle.fill")
+                Image(systemName: theme.isDecorative ? "heart.circle.fill" : "infinity")
                     .font(.system(size: 80))
-                    .foregroundStyle(ThemePalette.pink.primaryDeep)
+                    .foregroundStyle(theme.primaryDeep)
 
                 VStack(spacing: 8) {
                     Text("paywall_title")
@@ -30,10 +33,10 @@ struct PaywallView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    feature(emoji: "🎨", text: String(localized: "paywall_feature_themes"))
-                    feature(emoji: "🎵", text: String(localized: "paywall_feature_sounds"))
-                    feature(emoji: "💾", text: String(localized: "paywall_feature_updates"))
-                    feature(emoji: "☁️", text: String(localized: "paywall_feature_privacy"))
+                    feature(icon: "paintpalette", text: String(localized: "paywall_feature_themes"))
+                    feature(icon: "speaker.wave.2", text: String(localized: "paywall_feature_sounds"))
+                    feature(icon: "arrow.up.doc", text: String(localized: "paywall_feature_updates"))
+                    feature(icon: "lock.shield", text: String(localized: "paywall_feature_privacy"))
                 }
                 .padding(.horizontal, 32)
 
@@ -56,7 +59,7 @@ struct PaywallView: View {
                         .padding(.vertical, 18)
                         .background(
                             LinearGradient(
-                                colors: [ThemePalette.pink.primary, ThemePalette.pink.primaryDeep],
+                                colors: [theme.primary, theme.primaryDeep],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -91,9 +94,12 @@ struct PaywallView: View {
         return String(localized: "paywall_cta_default")
     }
 
-    private func feature(emoji: String, text: String) -> some View {
+    private func feature(icon: String, text: String) -> some View {
         HStack(spacing: 12) {
-            Text(emoji).font(.system(size: 22))
+            Image(systemName: icon)
+                .font(.system(size: 18))
+                .foregroundStyle(theme.primaryDeep)
+                .frame(width: 28)
             Text(text)
                 .font(.system(size: 15))
                 .foregroundStyle(ColorTokens.textPrimary)

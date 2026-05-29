@@ -4,7 +4,7 @@ import UIKit
 struct SettingsView: View {
     @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage("settings.showLunar") private var showLunar: Bool = true
     @Environment(\.openURL) private var openURL
 
@@ -31,23 +31,23 @@ struct SettingsView: View {
                     NavigationLink {
                         SoundPickerView(selected: $soundRaw)
                     } label: {
-                        row(icon: "🔔",
+                        row(icon: "bell",
                             title: String(localized: "settings_sound"),
                             value: SoundIdentifier(rawValue: soundRaw)?.displayName)
                     }
-                    toggleRow(icon: "📳", title: String(localized: "settings_haptic"), isOn: $hapticEnabled)
+                    toggleRow(icon: "iphone.radiowaves.left.and.right", title: String(localized: "settings_haptic"), isOn: $hapticEnabled)
                 }
 
                 section("settings_section_appearance") {
                     NavigationLink {
                         ThemePickerView(selected: $themeRaw)
                     } label: {
-                        row(icon: "🎨",
+                        row(icon: "paintpalette",
                             title: String(localized: "settings_theme"),
                             value: ThemePalette(rawValue: themeRaw)?.displayName)
                     }
                     Button(action: openLanguageSettings) {
-                        row(icon: "🌐",
+                        row(icon: "globe",
                             title: String(localized: "settings_language"),
                             value: currentLanguageDisplayName)
                     }
@@ -56,13 +56,13 @@ struct SettingsView: View {
 
                 if shouldShowLunarSection {
                     section("settings_section_lunar") {
-                        toggleRow(icon: "🏮", title: String(localized: "settings_show_lunar"), isOn: $showLunar)
+                        toggleRow(icon: "moon.stars", title: String(localized: "settings_show_lunar"), isOn: $showLunar)
                     }
                 }
 
                 section("settings_section_backup") {
                     NavigationLink { ExportImportView() } label: {
-                        row(icon: "💾", title: String(localized: "settings_export_import"), value: nil)
+                        row(icon: "square.and.arrow.up", title: String(localized: "settings_export_import"), value: nil)
                     }
                 }
 
@@ -70,14 +70,14 @@ struct SettingsView: View {
                     NavigationLink {
                         PaywallView()
                     } label: {
-                        row(icon: "☕",
+                        row(icon: "lock.open",
                             title: String(localized: "settings_unlock_title"),
                             value: Entitlements.shared.isLifetimeUnlocked
                                 ? String(localized: "settings_unlocked")
                                 : String(localized: "settings_unlock_price"))
                     }
                     NavigationLink { AboutView() } label: {
-                        row(icon: "💌", title: String(localized: "settings_about"), value: nil)
+                        row(icon: "info.circle", title: String(localized: "settings_about"), value: nil)
                     }
                 }
             }
@@ -103,7 +103,9 @@ struct SettingsView: View {
 
     private func row(icon: String, title: String, value: String?) -> some View {
         HStack(spacing: 12) {
-            Text(icon)
+            Image(systemName: icon)
+                .font(.system(size: 15))
+                .foregroundStyle(ColorTokens.textSecondary)
                 .frame(width: 32, height: 32)
                 .background(ColorTokens.canvas)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -129,7 +131,9 @@ struct SettingsView: View {
 
     private func toggleRow(icon: String, title: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: 12) {
-            Text(icon)
+            Image(systemName: icon)
+                .font(.system(size: 15))
+                .foregroundStyle(ColorTokens.textSecondary)
                 .frame(width: 32, height: 32)
                 .background(ColorTokens.canvas)
                 .clipShape(RoundedRectangle(cornerRadius: 10))

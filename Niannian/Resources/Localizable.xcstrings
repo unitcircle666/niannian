@@ -19,13 +19,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Made with care ❤︎"
+            "value" : "Thanks for using Niannian"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Made with care ❤︎"
+            "value" : "感谢使用念念"
           }
         }
       }
@@ -53,7 +53,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sweet things to remember"
+            "value" : "Things worth remembering"
           }
         },
         "zh-Hans" : {
@@ -127,7 +127,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把全部心事打成一份 JSON 文件，存到你想存的地方。"
+            "value" : "把全部提醒导出成一份 JSON 文件，存到你想存的地方。"
           }
         }
       }
@@ -172,13 +172,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imported %lld records 🌸"
+            "value" : "Imported %lld records"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入了 %lld 条记录 🌸"
+            "value" : "导入了 %lld 条记录"
           }
         }
       }
@@ -1403,6 +1403,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "莫兰迪粉"
+          }
+        }
+      }
+    },
+    "theme_slate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石青"
           }
         }
       }

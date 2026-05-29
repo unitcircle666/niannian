@@ -2,7 +2,10 @@ import SwiftUI
 
 struct SoundPickerView: View {
     @Binding var selected: String
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @State private var showingPaywall = false
+
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
     var body: some View {
         ScrollView {
@@ -27,7 +30,7 @@ struct SoundPickerView: View {
                             Spacer()
                             if selected == s.rawValue {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(ThemePalette.pink.primaryDeep)
+                                    .foregroundStyle(theme.primaryDeep)
                                     .font(.system(size: 14, weight: .semibold))
                             }
                         }

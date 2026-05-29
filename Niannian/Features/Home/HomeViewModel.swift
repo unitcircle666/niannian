@@ -23,24 +23,33 @@ final class HomeViewModel {
     /// 接受由 @Query 提供的 reminders 数组,重算 grouped。
     /// 不自己 fetch,避免与 SwiftData 自动响应链脱钩。
     func reload(reminders: [Reminder]) {
-        var result: [HomeSection: [Reminder]] = [:]
-        let nowDate = now()
-        let cal = Calendar(identifier: .gregorian)
-        for r in reminders {
-            guard let occurrence = calculator.next(after: nowDate, dueDate: r.dueDate, type: r.type, calendarKind: r.calendarKind) else { continue }
-            let days = DaysUntil.days(from: nowDate, to: occurrence)
-            let section: HomeSection
-            if days <= 0 { section = .today }
-            else if days == 1 { section = .tomorrow }
-            else if cal.isDate(occurrence, equalTo: nowDate, toGranularity: .weekOfYear) { section = .thisWeek }
-            else { section = .upcoming }
-            result[section, default: []].append(r)
-        }
-        self.grouped = result
+        grouped = Self.group(reminders, now: now(), calculator: calculator)
     }
 
     /// 完成即硬删除。无回收站。
     func complete(_ r: Reminder) throws {
         try repo.delete(r)
+    }
+
+    /// 纯函数:把 reminders 按下一次发生时间分组。
+    /// HomeView 直接调用作为 @Query 的派生计算值,避免异步 reload 回填的渲染竞态。
+    static func group(
+        _ reminders: [Reminder],
+        now: Date,
+        calculator: NextOccurrenceCalculator
+    ) -> [HomeSection: [Reminder]] {
+        var result: [HomeSection: [Reminder]] = [:]
+        let cal = Calendar(identifier: .gregorian)
+        for r in reminders {
+            guard let occurrence = calculator.next(after: now, dueDate: r.dueDate, type: r.type, calendarKind: r.calendarKind) else { continue }
+            let days = DaysUntil.days(from: now, to: occurrence)
+            let section: HomeSection
+            if days <= 0 { section = .today }
+            else if days == 1 { section = .tomorrow }
+            else if cal.isDate(occurrence, equalTo: now, toGranularity: .weekOfYear) { section = .thisWeek }
+            else { section = .upcoming }
+            result[section, default: []].append(r)
+        }
+        return result
     }
 }

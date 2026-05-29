@@ -4,8 +4,7 @@ import SwiftData
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Reminder.dueDate, order: .forward) private var reminders: [Reminder]
-    @State private var vm: HomeViewModel?
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @State private var showingCompose = false
@@ -14,7 +13,7 @@ struct HomeView: View {
     @State private var showingPaywall = false
 
     private var theme: ThemePalette {
-        ThemePalette(rawValue: themeRaw) ?? .pink
+        ThemePalette(rawValue: themeRaw) ?? .default
     }
 
     var body: some View {
@@ -28,27 +27,20 @@ struct HomeView: View {
                 fab
             }
             .navigationBarHidden(true)
-            .task(id: reminders) {
-                if vm == nil {
-                    let repo = ReminderRepository(context: context)
-                    let calc = NextOccurrenceCalculator(converter: LunarConverter())
-                    vm = HomeViewModel(repo: repo, calculator: calc)
-                }
-                vm?.reload(reminders: reminders)
-            }
             .sheet(isPresented: $showingCompose) {
                 ComposeSheet()
                     .presentationDetents([.medium, .large])
             }
-            .overlay { PetalConfetti(trigger: confettiTrigger) }
+            .overlay { PetalConfetti(trigger: confettiTrigger, theme: theme) }
             .overlay(alignment: .bottom) {
-                CompletionToast(visible: toastVisible)
+                CompletionToast(visible: toastVisible, theme: theme)
                     .padding(.bottom, 100)
             }
             .overlay(alignment: .top) {
                 if !Entitlements.shared.isLifetimeUnlocked {
                     TrialBanner(
                         daysLeft: TrialState.default.remainingDays(now: Date()),
+                        theme: theme,
                         onTap: { showingPaywall = true }
                     )
                     .padding(.top, 110)
@@ -60,13 +52,23 @@ struct HomeView: View {
         }
     }
 
+    /// 直接从 @Query 派生的分组,数据变更时随 body 同步重算,无异步竞态。
+    private var grouped: [HomeSection: [Reminder]] {
+        HomeViewModel.group(
+            reminders,
+            now: Date(),
+            calculator: NextOccurrenceCalculator(converter: LunarConverter())
+        )
+    }
+
     @ViewBuilder
     private var content: some View {
-        if let vm = vm, !isEmpty(vm) {
-            listBody(vm: vm)
+        let grouped = self.grouped
+        if grouped.values.contains(where: { !$0.isEmpty }) {
+            listBody(grouped: grouped)
         } else {
             Spacer()
-            EmptyStateView()
+            EmptyStateView(theme: theme)
             Spacer()
         }
     }
@@ -93,11 +95,11 @@ struct HomeView: View {
         .padding(.bottom, 8)
     }
 
-    private func listBody(vm: HomeViewModel) -> some View {
+    private func listBody(grouped: [HomeSection: [Reminder]]) -> some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(HomeSection.allCases) { section in
-                    if let items = vm.grouped[section], !items.isEmpty {
+                    if let items = grouped[section], !items.isEmpty {
                         sectionLabel(section)
                         ForEach(items) { r in
                             if r.type == .anniversary {
@@ -106,7 +108,8 @@ struct HomeView: View {
                                 AnniversaryRow(
                                     reminder: r,
                                     nextOccurrence: next,
-                                    daysUntil: DaysUntil.days(from: Date(), to: next)
+                                    daysUntil: DaysUntil.days(from: Date(), to: next),
+                                    theme: theme
                                 )
                             } else {
                                 ReminderRow(
@@ -161,8 +164,8 @@ struct HomeView: View {
         SoundPlayer.shared.play(sound)
         confettiTrigger &+= 1
         toastVisible = true
-        try? vm?.complete(r)
-        // grouped 由 @Query 变化驱动 .task(id: reminders) 自动 reload,无需手动
+        try? ReminderRepository(context: context).delete(r)
+        // grouped 是 @Query 的派生计算值,删除后 body 自动重算,无需手动 reload
         Task {
             let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
             await scheduler.cancel(reminderId: reminderId)
@@ -171,10 +174,6 @@ struct HomeView: View {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             await MainActor.run { toastVisible = false }
         }
-    }
-
-    private func isEmpty(_ vm: HomeViewModel) -> Bool {
-        vm.grouped.values.allSatisfy { $0.isEmpty }
     }
 
     private var dateString: String {

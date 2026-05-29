@@ -9,8 +9,6 @@ enum ColorTokens {
     static let textDisabled   = Color(hex: 0xB0A89F)
     static let divider        = Color(hex: 0xECE6DF)
     static let success        = Color(hex: 0xB5C99A)
-    static let birthdayBg     = Color(hex: 0xF8DDE0)
-    static let birthdayInk    = Color(hex: 0xB26B7E)
 }
 
 extension Color {

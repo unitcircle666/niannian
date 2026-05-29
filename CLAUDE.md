@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目定位
 
-念念（Niannian）—— 面向 18-35 岁女性的极简单事提醒 App。iOS 17+ 原生 SwiftUI / SwiftData。Bundle ID `com.dwy.niannian`。
+念念（Niannian）—— 面向追求极简的轻度使用者（年轻女性 / 学生 / 极简主义者）的单事提醒 App。视觉中性克制，不走少女风（见「视觉调性」节）。iOS 17+ 原生 SwiftUI / SwiftData。Bundle ID `com.dwy.niannian`。
 
 ## 核心哲学：完成即销毁（任何改动都要遵守）
 
@@ -17,6 +17,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 不要加：完成统计、徽章、连续打卡、"今日完成 N 件" Toast、撤销 banner、回收站、已完成 Tab。这类需求即使用户口头提，也先确认是否真的要破坏哲学。
 
 完整规则见 `docs/design.md` §1 与 §2「排除清单」。
+
+## 视觉调性：默认中性极简，浪漫风随主题（任何 UI 改动都要遵守）
+
+目标用户含学生 / 极简主义者，**默认不做少女浪漫风**；但保留「花主题」让喜欢的用户主动开启。约束：
+
+- **默认主题中性**（墨灰 / 石青 `slate`）。粉 / 紫 / 暖黄等降为可选主题，不许设为默认。
+- **accent 一律跟随当前主题**，禁止任何视图硬编码 `ThemePalette.pink`（旧代码多处犯此错，改到哪里顺手修哪里）。
+- **浪漫 / 少女装饰跟随主题**：花瓣 confetti、郁金香、心形、🎂 等**视觉**装饰默认（中性主题）不显示，仅当用户选择 `isDecorative` 主题（当前仅 `pink`）时启用。判断一律走 `ThemePalette.isDecorative`，不要写死主题名。
+- **完成 / 删除反馈默认走「清爽消散」**；仅 `isDecorative` 主题下回归花瓣庆祝。与「完成即销毁」的克制一致。
+- **文案统一中性**：i18n 字符串**不**跟主题切换，去撒娇措辞和装饰 emoji（「心事」「Sweet」「Made with care ❤︎」「🌸」）。
+- **保留**：圆角 / 留白 / 低饱和 —— 这是中性极简语言，不是女性化，不用改。
 
 ## 构建 / 测试命令
 
@@ -63,19 +74,19 @@ Niannian/
     ├── Haptics/                 // UIImpactFeedbackGenerator 5 档：soft / light / medium / rigid / success
     ├── Sound/                   // AVAudioPlayer + 5 个 .caf
     ├── Purchase/                // StoreKit 2 单 SKU + Keychain 试用计时
-    ├── Backup/                  // JSON export + iCloud Drive Ubiquitous + Share Sheet import/export
-    └── Theme/                   // 4 主题色 token
+    ├── Backup/                  // JSON export + Share Sheet import/export（纯本地，无 iCloud）
+    └── Theme/                   // 5 主题色 token（中性 slate 默认）· isDecorative 装饰开关
 ```
 
 数据流：`HomeView` → `HomeViewModel.reload()` → `ReminderRepository.all()` → `NextOccurrenceCalculator.next(...)` 给每条算下一次发生时间 → 按 today/tomorrow/thisWeek/upcoming 分组写回 `grouped`。
 
 ### 关键技术约束
 
-- **SwiftData 是唯一持久层**。`@MainActor` 修饰所有访问 `ModelContext` 的代码（参见 `ReminderRepository`、`BackupExporter`、`ICloudDriveSync`）。
+- **SwiftData 是唯一持久层**。`@MainActor` 修饰所有访问 `ModelContext` 的代码（参见 `ReminderRepository`、`BackupExporter`）。
 - **农历用 `Calendar(identifier: .chinese)` 原生 API**（`NextOccurrenceCalculator.nextLunarAnniversary`）。**不要引第三方农历库**。闰月处理是核心边界，改动必须跑 `NiannianTests/LunarConverterTests.swift` 与 `NextOccurrenceCalculatorTests.swift`。
 - **StoreKit 2 单 SKU**：`PurchaseService.productID = "niannian.lifetime"`。`Entitlements.shared` 是 `@Observable` 单例，UI 读 `isLifetimeUnlocked`。
 - **试用首启时间存 Keychain**（`TrialState.firstLaunchKey = "niannian.firstLaunch"`），卸装重装不重置 —— 不要改成 `UserDefaults`，会让用户薅羊毛。
-- **iCloud Drive 容器 ID 写死**：`iCloud.com.dwy.niannian`（`ICloudDriveSync.containerID`）。改了 entitlement 要同步改这里。
+- **备份纯本地**：导出 JSON 经 Share Sheet 给用户自己保存，导入走 `fileImporter`。**不接 iCloud / CloudKit**（已移除），entitlements 不含任何 iCloud 配置。
 - **状态管理统一用 iOS 17 `@Observable` macro + `@MainActor`**，不要混用 `ObservableObject / @StateObject / @Published`。
 - **动效统一 `.spring(response: 0.4, dampingFraction: 0.7)`**，不要用 `.easeInOut`。
 - **i18n 走 String Catalog**（`Niannian/Resources/Localizable.xcstrings`）。Key 用 `snake_case`（例 `home_empty_line1`）。**禁止硬编码 UI 文案**。品牌名「念念 / Niannian」在中英文环境各自显示。
@@ -99,7 +110,7 @@ Niannian/
 
 ## 资源与上架
 
-- `Niannian/Resources/Sounds/` 当前是占位（1KB 静默 caf）。替换为真实音效时保持 5 个文件名：`ding.caf / bell.caf / drop.caf / piano.caf / celebrate.caf`。
+- `Niannian/Resources/Sounds/` 的 5 个 `.caf`（`ding / bell / drop / piano / celebrate`）由 `scripts/generate_sounds.py` 纯 Python 标准库合成（无第三方依赖、无版权问题），`make sounds` 重新生成；调音色改对应 `make_*()` 函数后重跑。**替换为外部素材时保持这 5 个文件名不变**（`SoundPlayer.play()` 按名加载，`SoundIdentifier.fileName` 写死）。
 - App Store 提审清单 / 双语 metadata 在 `AppStoreMetadata/`，照 `AppStoreMetadata/SUBMISSION_CHECKLIST.md` 走。
 - 隐私政策落地页 `landing/privacy.html`，部署到公开 URL 后填到 ASC。
-- App Privacy 必须全选 `Data Not Collected`（本地存储 + 用户自己的 iCloud，不收集任何东西）。
+- App Privacy 必须全选 `Data Not Collected`（纯本地存储，不收集任何东西）。

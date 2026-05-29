@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PetalConfetti: View {
     var trigger: Int
+    let theme: ThemePalette
 
     @State private var petals: [Petal] = []
     @State private var canvasSize: CGSize = .zero
@@ -10,11 +11,18 @@ struct PetalConfetti: View {
         GeometryReader { proxy in
             ZStack {
                 ForEach(petals) { p in
-                    Text(p.emoji)
-                        .font(.system(size: p.size))
-                        .position(x: p.x, y: p.y)
-                        .opacity(p.opacity)
-                        .rotationEffect(.degrees(p.rotation))
+                    Group {
+                        if let emoji = p.emoji {
+                            Text(emoji).font(.system(size: p.size))
+                        } else {
+                            Circle()
+                                .fill(theme.primary)
+                                .frame(width: p.size, height: p.size)
+                        }
+                    }
+                    .position(x: p.x, y: p.y)
+                    .opacity(p.opacity)
+                    .rotationEffect(.degrees(p.rotation))
                 }
             }
             .onAppear { canvasSize = proxy.size }
@@ -24,14 +32,16 @@ struct PetalConfetti: View {
         .onChange(of: trigger) { _, _ in launch() }
     }
 
+    /// 装饰主题（花主题）→ 花瓣 emoji 升空；中性主题 → 小圆点清爽消散。
     private func launch() {
         guard canvasSize.width > 0, canvasSize.height > 0 else { return }
         let centerX = canvasSize.width / 2
         let centerY = canvasSize.height / 2
+        let decorative = theme.isDecorative
         petals = (0..<5).map { _ in
             Petal(
-                emoji: ["🌸", "✨", "🌷", "💕", "🍃"].randomElement()!,
-                size: CGFloat.random(in: 14...22),
+                emoji: decorative ? ["🌸", "✨", "🌷", "💕", "🍃"].randomElement()! : nil,
+                size: decorative ? CGFloat.random(in: 14...22) : CGFloat.random(in: 6...10),
                 x: centerX + CGFloat.random(in: -80...80),
                 y: centerY,
                 opacity: 1,
@@ -50,7 +60,7 @@ struct PetalConfetti: View {
 
 private struct Petal: Identifiable {
     let id = UUID()
-    let emoji: String
+    let emoji: String?
     let size: CGFloat
     var x: CGFloat
     var y: CGFloat

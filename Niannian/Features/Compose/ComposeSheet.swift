@@ -3,12 +3,12 @@ import SwiftUI
 struct ComposeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @State private var vm: ComposeViewModel?
     @State private var titleHasError = false
 
     private var theme: ThemePalette {
-        ThemePalette(rawValue: themeRaw) ?? .pink
+        ThemePalette(rawValue: themeRaw) ?? .default
     }
 
     var body: some View {

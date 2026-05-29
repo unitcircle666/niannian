@@ -74,7 +74,7 @@ private struct CircleCheck: View {
                 return r
             }(),
             onComplete: {},
-            theme: .pink
+            theme: .slate
         )
     }
     .background(ColorTokens.scaffold)

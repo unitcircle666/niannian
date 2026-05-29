@@ -48,6 +48,6 @@ struct ThemePickerView: View {
 
     private func isLocked(_ t: ThemePalette) -> Bool {
         if Entitlements.shared.hasAccess { return false }
-        return t != .pink
+        return t != .pink && t != .slate
     }
 }

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var context
     @AppStorage("guide.seen") private var guideSeen: Bool = false
 
     var body: some View {
@@ -13,10 +12,6 @@ struct ContentView: View {
                         if perm == .unknown {
                             _ = await PermissionRequester.shared.request()
                         }
-                        let repo = ReminderRepository(context: context)
-                        let exporter = BackupExporter(repo: repo)
-                        let sync = ICloudDriveSync(exporter: exporter)
-                        await sync.performDailyBackup()
                     }
             } else {
                 GuideView()

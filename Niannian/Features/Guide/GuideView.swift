@@ -2,14 +2,14 @@ import SwiftUI
 
 struct GuideView: View {
     @AppStorage("guide.seen") private var guideSeen: Bool = false
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @State private var pageIndex: Int = 0
 
     private let pageCount = 3
 
     private var theme: ThemePalette {
-        ThemePalette(rawValue: themeRaw) ?? .pink
+        ThemePalette(rawValue: themeRaw) ?? .default
     }
 
     var body: some View {
