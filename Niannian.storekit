@@ -1,6 +1,18 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "8F4DCAF1-1234-5678-90AB-CDEF12345678",
-  "nonRenewingSubscriptions" : [],
+  "nonRenewingSubscriptions" : [
+
+  ],
   "products" : [
     {
       "displayPrice" : "2.99",
@@ -10,7 +22,7 @@
         {
           "description" : "解锁全部主题色与提示音",
           "displayName" : "念念 永久解锁",
-          "locale" : "zh_CN"
+          "locale" : "zh_Hans"
         },
         {
           "description" : "Unlock all themes and sounds",
@@ -24,12 +36,60 @@
     }
   ],
   "settings" : {
-    "_compatibilityTimeRate" : 1,
-    "_locale" : "zh_CN",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_Hans",
     "_storefront" : "CHN",
-    "_storeKitErrors" : []
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
   },
-  "subscriptionGroups" : [],
+  "subscriptionGroups" : [
+
+  ],
   "version" : {
     "major" : 4,
     "minor" : 0
