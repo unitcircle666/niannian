@@ -1,0 +1,139 @@
+import SwiftUI
+
+struct GuideView: View {
+    @AppStorage("guide.seen") private var guideSeen: Bool = false
+    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.pink.rawValue
+    @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
+    @State private var pageIndex: Int = 0
+
+    private let pageCount = 3
+
+    private var theme: ThemePalette {
+        ThemePalette(rawValue: themeRaw) ?? .pink
+    }
+
+    var body: some View {
+        ZStack {
+            background.ignoresSafeArea()
+            VStack(spacing: 0) {
+                topBar
+                TabView(selection: $pageIndex) {
+                    GuidePage(
+                        titleKey: "guide_page1_title",
+                        subtitleKey: "guide_page1_subtitle",
+                        lottieAsset: "guide_philosophy"
+                    ) {
+                        PhilosophyHero(theme: theme)
+                    }
+                    .tag(0)
+
+                    GuidePage(
+                        titleKey: "guide_page2_title",
+                        subtitleKey: "guide_page2_subtitle",
+                        lottieAsset: "guide_features"
+                    ) {
+                        FeaturesHero(theme: theme)
+                    }
+                    .tag(1)
+
+                    GuidePage(
+                        titleKey: "guide_page3_title",
+                        subtitleKey: "guide_page3_subtitle",
+                        lottieAsset: "guide_start"
+                    ) {
+                        StartHero(theme: theme)
+                    }
+                    .tag(2)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .animation(.spring(response: 0.5, dampingFraction: 0.75), value: pageIndex)
+
+                pageIndicator
+                cta
+            }
+        }
+    }
+
+    private var background: some View {
+        LinearGradient(
+            colors: [
+                ColorTokens.scaffold,
+                theme.primary.opacity(0.18),
+                ColorTokens.scaffold
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
+    private var topBar: some View {
+        HStack {
+            Spacer()
+            if pageIndex < pageCount - 1 {
+                Button(action: finishGuide) {
+                    Text("guide_skip")
+                        .font(.system(size: 15))
+                        .foregroundStyle(ColorTokens.textDisabled)
+                }
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+        .frame(height: 44)
+    }
+
+    private var pageIndicator: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<pageCount, id: \.self) { i in
+                Capsule()
+                    .fill(i == pageIndex ? theme.primaryDeep : ColorTokens.textDisabled.opacity(0.35))
+                    .frame(width: i == pageIndex ? 24 : 8, height: 8)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.7), value: pageIndex)
+            }
+        }
+        .padding(.bottom, 24)
+    }
+
+    private var cta: some View {
+        Button(action: ctaTap) {
+            Text(pageIndex == pageCount - 1 ? "guide_start" : "guide_next")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(
+                    LinearGradient(
+                        colors: [theme.primary, theme.primaryDeep],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .clipShape(Capsule())
+                .shadow(color: theme.primaryDeep.opacity(0.35), radius: 14, y: 6)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 40)
+    }
+
+    private func ctaTap() {
+        if hapticEnabled { Haptic.fire(.light) }
+        if pageIndex < pageCount - 1 {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                pageIndex += 1
+            }
+        } else {
+            finishGuide()
+        }
+    }
+
+    private func finishGuide() {
+        if hapticEnabled { Haptic.fire(.success) }
+        withAnimation(.easeInOut(duration: 0.35)) {
+            guideSeen = true
+        }
+    }
+}
+
+#Preview {
+    GuideView()
+}
