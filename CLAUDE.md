@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 目标用户含学生 / 极简主义者，**默认不做少女浪漫风**；但保留「花主题」让喜欢的用户主动开启。约束：
 
-- **默认主题中性**（墨灰 / 石青 `slate`）。粉 / 紫 / 暖黄等降为可选主题，不许设为默认。
+- **默认主题天青**（清新冷蓝 `blue`）。配色已整体提亮：亮冷白底（`ColorTokens.scaffold = 0xF4FAFE`）+ 提纯 accent + 冷调文字，避免「灰蒙蒙」。石青 `slate` 为可选中性主题；粉 / 紫 / 暖黄为可选装饰 / 暖色主题。默认主题须保持冷静中性、明亮干净，不用浓彩 / 少女色。
 - **accent 一律跟随当前主题**，禁止任何视图硬编码 `ThemePalette.pink`（旧代码多处犯此错，改到哪里顺手修哪里）。
 - **浪漫 / 少女装饰跟随主题**：花瓣 confetti、郁金香、心形、🎂 等**视觉**装饰默认（中性主题）不显示，仅当用户选择 `isDecorative` 主题（当前仅 `pink`）时启用。判断一律走 `ThemePalette.isDecorative`，不要写死主题名。
 - **完成 / 删除反馈默认走「清爽消散」**；仅 `isDecorative` 主题下回归花瓣庆祝。与「完成即销毁」的克制一致。
@@ -75,7 +75,7 @@ Niannian/
     ├── Sound/                   // AVAudioPlayer + 5 个 .caf
     ├── Purchase/                // StoreKit 2 单 SKU + Keychain 试用计时
     ├── Backup/                  // JSON export + Share Sheet import/export（纯本地，无 iCloud）
-    └── Theme/                   // 5 主题色 token（中性 slate 默认）· isDecorative 装饰开关
+    └── Theme/                   // 5 主题色 token（天青 blue 默认，已整体提亮）· isDecorative 装饰开关
 ```
 
 数据流：`HomeView` → `HomeViewModel.reload()` → `ReminderRepository.all()` → `NextOccurrenceCalculator.next(...)` 给每条算下一次发生时间 → 按 today/tomorrow/thisWeek/upcoming 分组写回 `grouped`。
