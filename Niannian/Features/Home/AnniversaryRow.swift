@@ -1,9 +1,12 @@
 import SwiftUI
 
+/// 纪念日行：按类型显示矢量图标，临近窗口内加 glow 描边与"将至"标签。
+/// 完成/编辑由父视图触发；本视图只负责展示。
 struct AnniversaryRow: View {
     let reminder: Reminder
     let nextOccurrence: Date
     let daysUntil: Int
+    let isNear: Bool
     let theme: ThemePalette
 
     var body: some View {
@@ -15,17 +18,18 @@ struct AnniversaryRow: View {
                 badge
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(reminder.title)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(ColorTokens.textPrimary)
+                HStack(spacing: 8) {
+                    Text(reminder.title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    if isNear { nearbyTag }
+                }
                 HStack(spacing: 6) {
                     if reminder.calendarKind == .lunar {
                         Text("compose_label_lunar")
                             .font(.system(size: 11))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 1)
-                            .background(.white.opacity(0.8))
-                            .clipShape(Capsule())
+                            .padding(.horizontal, 8).padding(.vertical, 1)
+                            .background(.white.opacity(0.8)).clipShape(Capsule())
                             .foregroundStyle(theme.primaryDeep)
                     }
                     Text(dateLabel)
@@ -43,31 +47,43 @@ struct AnniversaryRow: View {
                     .foregroundStyle(theme.primaryDeep)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(.horizontal, 18).padding(.vertical, 16)
         .background(
-            LinearGradient(
-                colors: [theme.primary.opacity(0.30), theme.primary.opacity(0.16)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [theme.primary.opacity(0.30), theme.primary.opacity(0.16)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
         )
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
+        .overlay {
+            if isNear {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(theme.primary, lineWidth: 1.5)
+            }
+        }
     }
 
-    /// 装饰主题 → 🎂；中性主题 → SF Symbol 礼物图标，保留纪念日的区分度。
+    /// 装饰主题 🎂；中性主题按类型用 SF Symbol（生日 gift / 结婚 heart / 其他 calendar）。
     @ViewBuilder private var badge: some View {
         if theme.isDecorative {
             Text("🎂").font(.system(size: 24))
         } else {
-            Image(systemName: "gift")
+            Image(systemName: reminder.category.iconName)
                 .font(.system(size: 20))
                 .foregroundStyle(theme.primaryDeep)
         }
     }
 
+    /// "将至"胶囊：临近窗口内的纪念日强调用。
+    private var nearbyTag: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "bell").font(.system(size: 9))
+            Text("reminder_anniv_soon").font(.system(size: 11, weight: .medium))
+        }
+        .foregroundStyle(theme.primaryDeep)
+        .padding(.horizontal, 8).padding(.vertical, 1)
+        .background(.white.opacity(0.7)).clipShape(Capsule())
+    }
+
+    /// 下一次发生的本地化日期文案（MMMMd）。
     private var dateLabel: String {
         let f = DateFormatter()
         f.setLocalizedDateFormatFromTemplate("MMMMd")
@@ -81,6 +97,7 @@ struct AnniversaryRow: View {
         reminder: Reminder(title: "妈妈生日", type: .anniversary, dueDate: Date(), calendarKind: .lunar),
         nextOccurrence: Date().addingTimeInterval(86400 * 5),
         daysUntil: 5,
+        isNear: true,
         theme: .slate
     )
     .background(ColorTokens.scaffold)
