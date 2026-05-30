@@ -9,12 +9,14 @@ final class ReminderRepository {
         self.context = context
     }
 
+    /// 创建并持久化一条提醒。`category` 仅对 anniversary 有意义，once 传默认 other。
     @discardableResult
     func create(
         title: String,
         type: ReminderType,
         dueDate: Date,
         calendarKind: CalendarKind,
+        category: AnniversaryCategory = .other,
         notifyAdvanceDays: Int
     ) throws -> Reminder {
         let r = Reminder(
@@ -22,7 +24,8 @@ final class ReminderRepository {
             type: type,
             dueDate: dueDate,
             calendarKind: calendarKind,
-            notifyAdvanceDays: notifyAdvanceDays
+            notifyAdvanceDays: notifyAdvanceDays,
+            category: category
         )
         context.insert(r)
         try context.save()

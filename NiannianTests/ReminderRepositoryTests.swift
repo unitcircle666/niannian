@@ -60,4 +60,19 @@ final class ReminderRepositoryTests: XCTestCase {
         XCTAssertEqual(sorted[0].title, "sooner")
         XCTAssertEqual(sorted[1].title, "later")
     }
+
+    /// 创建纪念日时 category 落库；默认 other。
+    func test_create_persistsCategory() throws {
+        let r = try repo.create(title: "妈妈生日", type: .anniversary, dueDate: Date(),
+                                calendarKind: .lunar, category: .birthday, notifyAdvanceDays: 0)
+        XCTAssertEqual(r.category, .birthday)
+        XCTAssertEqual(try repo.all().first?.category, .birthday)
+    }
+
+    /// 不传 category 时默认 other（向后兼容旧调用）。
+    func test_create_defaultCategoryIsOther() throws {
+        let r = try repo.create(title: "X", type: .once, dueDate: Date(),
+                                calendarKind: .gregorian, notifyAdvanceDays: 0)
+        XCTAssertEqual(r.category, .other)
+    }
 }
