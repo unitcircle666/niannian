@@ -21,6 +21,9 @@ packages:
   Lottie:
     url: https://github.com/airbnb/lottie-ios
     from: 4.5.0
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.0
 
 targets:
   Niannian:
@@ -34,6 +37,8 @@ targets:
     dependencies:
       - package: Lottie
         product: Lottie
+      - package: ZIPFoundation
+        product: ZIPFoundation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dwy.niannian

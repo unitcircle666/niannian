@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import ZIPFoundation
 
 enum BackupImportError: Error {
     case unsupportedSchemaVersion
@@ -8,6 +9,16 @@ enum BackupImportError: Error {
 @MainActor
 struct BackupImporter {
     let repo: ReminderRepository
+
+    /// 从备份 zip 解出 JSON 并导入。内部复用 `importFromJSON(_:)`。
+    @discardableResult
+    func importFromZIP(_ data: Data) throws -> Int {
+        let archive = try Archive(data: data, accessMode: .read)
+        guard let entry = archive[BackupArchive.entryName] else { throw BackupArchiveError.entryNotFound }
+        var json = Data()
+        _ = try archive.extract(entry) { chunk in json.append(chunk) }
+        return try importFromJSON(json)
+    }
 
     @discardableResult
     func importFromJSON(_ data: Data) throws -> Int {

@@ -10,11 +10,13 @@ enum AppSound: String, CaseIterable {
     case unlock        // 购买解锁成功
 
     /// 映射到 Resources/Sounds/ 下的 caf 文件名（不含扩展名）。
+    /// delete 用 drop（高到低的水滴下坠 = 消散），契合「完成即销毁」；
+    /// create 用 piano（温和单音 = 添加），不与删除的下坠感冲突。
     var fileName: String {
         switch self {
         case .complete:    return "ding"
-        case .create:      return "drop"
-        case .delete:      return "piano"
+        case .create:      return "piano"
+        case .delete:      return "drop"
         case .anniversary: return "bell"
         case .unlock:      return "celebrate"
         }

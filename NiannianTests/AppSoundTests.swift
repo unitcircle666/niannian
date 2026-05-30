@@ -7,8 +7,8 @@ final class AppSoundTests: XCTestCase {
     /// 验证每个 AppSound case 映射到预期的 caf 文件名。
     func test_fileNameMapping() {
         XCTAssertEqual(AppSound.complete.fileName, "ding")
-        XCTAssertEqual(AppSound.create.fileName, "drop")
-        XCTAssertEqual(AppSound.delete.fileName, "piano")
+        XCTAssertEqual(AppSound.create.fileName, "piano")
+        XCTAssertEqual(AppSound.delete.fileName, "drop")
         XCTAssertEqual(AppSound.anniversary.fileName, "bell")
         XCTAssertEqual(AppSound.unlock.fileName, "celebrate")
     }

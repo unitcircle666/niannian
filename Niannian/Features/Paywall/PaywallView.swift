@@ -29,16 +29,16 @@ struct PaywallView: View {
                     Text(loc("paywall_title"))
                         .font(.system(size: 24, weight: .bold))
                     Text(loc("paywall_subtitle"))
-                        .font(.system(size: 14))
+                        .font(.system(size: 15))
                         .foregroundStyle(ColorTokens.textSecondary)
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 18) {
                     feature(icon: "paintpalette", text: loc("paywall_feature_themes"))
                     feature(icon: "arrow.up.doc", text: loc("paywall_feature_updates"))
                     feature(icon: "lock.shield", text: loc("paywall_feature_privacy"))
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, 44)
 
                 Spacer()
 
@@ -80,10 +80,15 @@ struct PaywallView: View {
         .overlay(alignment: .topTrailing) {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 18))
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(ColorTokens.textSecondary)
-                    .padding(20)
+                    .frame(width: 32, height: 32)
+                    .background(ColorTokens.card)
+                    .clipShape(Circle())
+                    .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
             }
+            .padding(.top, 16)
+            .padding(.trailing, 20)
         }
         .fullScreenCover(isPresented: $showingSuccess) {
             UnlockSuccessView(onDone: { showingSuccess = false; dismiss() })
@@ -98,13 +103,13 @@ struct PaywallView: View {
     }
 
     private func feature(icon: String, text: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18))
+                .font(.system(size: 17))
                 .foregroundStyle(theme.primaryDeep)
-                .frame(width: 28)
+                .frame(width: 26, height: 26)
             Text(text)
-                .font(.system(size: 15))
+                .font(.system(size: 16))
                 .foregroundStyle(ColorTokens.textPrimary)
             Spacer()
         }

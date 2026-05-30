@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
     @State private var localization = LocalizationManager.shared
 
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
+
     /// 农历相关设置仅在中文环境显示，跟随当前应用内选定语言。
     private var shouldShowLunarSection: Bool {
         AppLanguage.isChinese(localization.language)
@@ -90,9 +92,9 @@ struct SettingsView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15))
-                .foregroundStyle(ColorTokens.textSecondary)
+                .foregroundStyle(theme.primaryDeep)
                 .frame(width: 32, height: 32)
-                .background(ColorTokens.canvas)
+                .background(theme.primary.opacity(0.14))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             Text(title)
                 .font(.system(size: 15))
@@ -118,9 +120,9 @@ struct SettingsView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15))
-                .foregroundStyle(ColorTokens.textSecondary)
+                .foregroundStyle(theme.primaryDeep)
                 .frame(width: 32, height: 32)
-                .background(ColorTokens.canvas)
+                .background(theme.primary.opacity(0.14))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             Text(title)
                 .font(.system(size: 15))
@@ -128,7 +130,7 @@ struct SettingsView: View {
             Spacer()
             Toggle("", isOn: isOn)
                 .labelsHidden()
-                .tint(ColorTokens.success)
+                .tint(theme.primary)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)

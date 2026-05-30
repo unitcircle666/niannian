@@ -343,6 +343,23 @@
         }
       }
     },
+    "backup_export_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed, please try again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出失败，请重试"
+          }
+        }
+      }
+    },
     "backup_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -366,13 +383,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pack everything into a JSON file. Save it wherever you like."
+            "value": "Pack everything into one backup file. Save it wherever you like, and restore by importing it back."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把全部提醒导出成一份 JSON 文件，存到你想存的地方。"
+            "value": "把全部提醒打包成一个备份文件，存到你想存的地方；恢复时导入它即可。"
           }
         }
       }
@@ -536,13 +553,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save ❤︎"
+            "value": "Save"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "念着 ❤︎"
+            "value": "念着"
           }
         }
       }
@@ -842,13 +859,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set free 🌸"
+            "value": "Set free"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已放下一件心事 🌸"
+            "value": "已放下一件心事"
           }
         }
       }
@@ -995,13 +1012,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get started ❤︎"
+            "value": "Get started"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始记下心事 ❤︎"
+            "value": "开始记下心事"
           }
         }
       }
@@ -1131,13 +1148,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time to prepare 🌸"
+            "value": "Time to prepare"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "记得准备一下哦 🌸"
+            "value": "记得准备一下哦"
           }
         }
       }
@@ -1165,13 +1182,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A special day today 🎂"
+            "value": "A special day today"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天是这个特别的日子 🎂"
+            "value": "今天是这个特别的日子"
           }
         }
       }
@@ -1182,13 +1199,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time's up 🌸"
+            "value": "Time's up"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "到点啦 🌸"
+            "value": "到点啦"
           }
         }
       }
@@ -1369,13 +1386,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock all themes & sounds"
+            "value": "Unlock all themes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "解锁全部主题与音效"
+            "value": "解锁全部主题"
           }
         }
       }
@@ -1709,13 +1726,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock all themes & sounds"
+            "value": "Unlock all themes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "解锁全部主题与音效"
+            "value": "解锁全部主题"
           }
         }
       }

@@ -15,6 +15,8 @@ struct ComposeSheet: View {
     @State private var showingIntro = false
     @State private var showingDeleteConfirm = false
     @State private var dontAskAgain = false
+    /// 类型切换器滑块指示器的几何命名空间。
+    @Namespace private var typeIndicator
 
     /// 编辑目标；nil 为新建，非 nil 为编辑（预填既有字段）。
     let editing: Reminder?
@@ -27,27 +29,34 @@ struct ComposeSheet: View {
     var body: some View {
         ZStack {
             ColorTokens.scaffold.ignoresSafeArea()
-            VStack(spacing: 16) {
-                Capsule()
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(width: 40, height: 5)
-                    .padding(.top, 12)
-                Text(editing == nil ? "compose_title" : "compose_title_edit")
+            VStack(spacing: 0) {
+                grabber
+                Text(loc(editing == nil ? "compose_title" : "compose_title_edit"))
                     .font(.system(size: 18, weight: .semibold))
-                    .padding(.bottom, 4)
-                titleField
-                typeSwitch
-                dateSection
-                if vm?.type == .anniversary {
-                    categoryPicker
-                    calendarSwitch
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .padding(.bottom, 16)
+
+                ScrollView {
+                    VStack(spacing: 14) {
+                        titleField
+                        typeSwitch
+                        dateSection
+                        if vm?.type == .anniversary {
+                            categoryPicker
+                            calendarSwitch
+                        }
+                    }
+                    .padding(.bottom, 12)
                 }
-                Spacer()
+                .scrollIndicators(.hidden)
+
                 cta
                 if editing != nil { deleteButton }
             }
             deleteConfirmOverlay
         }
+        // 隐藏系统 grabber，仅保留自绘的一条，避免「两条横线」与标题被压到 grabber 上的重叠。
+        .presentationDragIndicator(.hidden)
         .sheet(isPresented: $showingIntro) {
             AnniversaryIntroSheet(advanceDays: advanceDays, theme: theme,
                                   onConfirm: { annivIntroSeen = true; showingIntro = false })
@@ -65,6 +74,15 @@ struct ComposeSheet: View {
                 )
             }
         }
+    }
+
+    /// 顶部唯一的拖拽指示条（系统 grabber 已隐藏）。
+    private var grabber: some View {
+        Capsule()
+            .fill(ColorTokens.divider)
+            .frame(width: 40, height: 5)
+            .padding(.top, 10)
+            .padding(.bottom, 14)
     }
 
     /// 标题输入框，错误态显示红框。
@@ -92,47 +110,67 @@ struct ComposeSheet: View {
         }
     }
 
-    /// 一次性 / 纪念日切换器。首次切至纪念日时弹说明（新建模式）。
+    /// 一次性 / 纪念日切换器：浅色轨道 + 滑动的白色选中块（matchedGeometry + spring）。
+    /// 首次切至纪念日时弹说明（新建模式）。
     @ViewBuilder private var typeSwitch: some View {
         if let vm {
-            HStack(spacing: 4) {
-                option(loc("compose_type_once"), isOn: vm.type == .once) {
-                    vm.type = .once
-                }
-                option(loc("compose_type_anniv"), isOn: vm.type == .anniversary) {
+            HStack(spacing: 0) {
+                typeSegment(.once, loc("compose_type_once")) { vm.type = .once }
+                typeSegment(.anniversary, loc("compose_type_anniv")) {
                     if !annivIntroSeen && editing == nil { showingIntro = true }
                     vm.type = .anniversary
                 }
             }
             .padding(4)
-            .background(ColorTokens.card)
+            .background(ColorTokens.canvas)
             .clipShape(Capsule())
             .padding(.horizontal, 24)
+            .animation(.spring(response: 0.4, dampingFraction: 0.7), value: vm.type)
         }
     }
 
-    /// 构造单个选项胶囊按钮。
-    private func option(_ text: String, isOn: Bool, tap: @escaping () -> Void) -> some View {
-        Button(action: tap) {
+    /// 单个分段：选中时铺一块带柔阴影的白色滑块，文字走主题深色。
+    private func typeSegment(_ type: ReminderType, _ text: String, tap: @escaping () -> Void) -> some View {
+        let isOn = vm?.type == type
+        return Button(action: tap) {
             Text(text)
                 .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isOn ? theme.primaryDeep : ColorTokens.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
-                .foregroundStyle(isOn ? .white : ColorTokens.textSecondary)
-                .background(isOn ? theme.primary : .clear)
-                .clipShape(Capsule())
+                .background {
+                    if isOn {
+                        Capsule()
+                            .fill(ColorTokens.card)
+                            .shadow(color: .black.opacity(0.08), radius: 5, y: 2)
+                            .matchedGeometryEffect(id: "typeIndicator", in: typeIndicator)
+                    }
+                }
         }
+        .buttonStyle(.plain)
     }
 
-    /// 日期时间选择器（所有类型均显示）。
+    /// 日期时间行：卡片内「什么时候」标签 + 紧凑选择器，pill 跟随主题色。
     @ViewBuilder private var dateSection: some View {
         if let vm {
-            DatePicker(
-                "compose_when",
-                selection: Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 }),
-                displayedComponents: [.date, .hourAndMinute]
-            )
-            .datePickerStyle(.compact)
+            HStack {
+                Text(loc("compose_when"))
+                    .font(.system(size: 15))
+                    .foregroundStyle(ColorTokens.textSecondary)
+                Spacer()
+                DatePicker(
+                    "",
+                    selection: Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 }),
+                    displayedComponents: [.date, .hourAndMinute]
+                )
+                .labelsHidden()
+                .datePickerStyle(.compact)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(ColorTokens.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .tint(theme.primaryDeep)
             .padding(.horizontal, 24)
         }
     }
@@ -180,25 +218,31 @@ struct ComposeSheet: View {
         }
     }
 
-    /// 主操作按钮：新建时"保存"，编辑时"更新"。
+    /// 主操作按钮：新建时"保存"，编辑时"更新"。爱心仅装饰主题（粉）+ 新建态显示。
     private var cta: some View {
         Button(action: save) {
-            Text(editing == nil ? "compose_cta" : "compose_cta_edit")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(
-                    LinearGradient(
-                        colors: [theme.primary, theme.primaryDeep],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            HStack(spacing: 6) {
+                Text(loc(editing == nil ? "compose_cta" : "compose_cta_edit"))
+                if editing == nil && theme.isDecorative {
+                    Image(systemName: "heart.fill").font(.system(size: 13))
+                }
+            }
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(
+                LinearGradient(
+                    colors: [theme.primary, theme.primaryDeep],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
                 )
-                .clipShape(Capsule())
-                .shadow(color: theme.primaryDeep.opacity(0.3), radius: 12, y: 6)
+            )
+            .clipShape(Capsule())
+            .shadow(color: theme.primaryDeep.opacity(0.3), radius: 12, y: 6)
         }
         .padding(.horizontal, 24)
+        .padding(.top, 12)
         .padding(.bottom, editing == nil ? 24 : 8)
     }
 

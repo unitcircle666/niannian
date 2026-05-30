@@ -2,13 +2,18 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
+/// 待分享的导出文件。用 Identifiable 驱动 `.sheet(item:)`，比 isPresented + 旁路状态更可靠。
+private struct ExportFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 struct ExportImportView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
-    @State private var exportedURL: URL?
-    @State private var showingShare = false
+    @State private var exportFile: ExportFile?
     @State private var showingImporter = false
-    @State private var importSummary: String?
+    @State private var statusMessage: String?
 
     private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
@@ -47,7 +52,7 @@ struct ExportImportView: View {
                 } label: {
                     Label(loc("backup_restore"), systemImage: "square.and.arrow.down")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(ColorTokens.textPrimary)
+                        .foregroundStyle(theme.primaryDeep)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(ColorTokens.card)
@@ -55,10 +60,11 @@ struct ExportImportView: View {
                 }
                 .padding(.horizontal, 24)
 
-                if let importSummary = importSummary {
-                    Text(importSummary)
+                if let statusMessage {
+                    Text(statusMessage)
                         .font(.system(size: 13))
                         .foregroundStyle(ColorTokens.textSecondary)
+                        .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
                 }
             }
@@ -66,48 +72,45 @@ struct ExportImportView: View {
         .background(ColorTokens.scaffold)
         .navigationTitle(Text(loc("backup_nav_title")))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingShare) {
-            if let url = exportedURL {
-                ShareSheet(items: [url])
-            }
+        .sheet(item: $exportFile) { file in
+            ShareSheet(items: [file.url])
         }
         .fileImporter(
             isPresented: $showingImporter,
-            allowedContentTypes: [.json],
+            allowedContentTypes: [.zip],
             allowsMultipleSelection: false
         ) { result in
             handleImport(result: result)
         }
     }
 
+    /// 导出：打包 zip -> 写临时文件 -> 触发分享面板。失败时显式提示，不再静默吞掉。
     private func exportNow() {
-        let repo = ReminderRepository(context: context)
-        let exporter = BackupExporter(repo: repo)
-        guard let data = try? exporter.exportToJSON() else { return }
-        let tmpURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("niannian-backup.json")
+        statusMessage = nil
+        let exporter = BackupExporter(repo: ReminderRepository(context: context))
         do {
-            try data.write(to: tmpURL, options: .atomic)
-            exportedURL = tmpURL
-            showingShare = true
+            let data = try exporter.exportToZIP()
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(BackupArchive.fileName)
+            try data.write(to: url, options: .atomic)
+            exportFile = ExportFile(url: url)
         } catch {
-            // 静默失败
+            statusMessage = loc("backup_export_failed")
         }
     }
 
+    /// 导入：读取 zip -> 解包 JSON -> 合并入库。security-scoped URL 需显式开关访问。
     private func handleImport(result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        // 注意：file importer 拿到的 URL 是 security-scoped
         let didStartAccess = url.startAccessingSecurityScopedResource()
         defer { if didStartAccess { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { return }
-        let repo = ReminderRepository(context: context)
-        let importer = BackupImporter(repo: repo)
+        let importer = BackupImporter(repo: ReminderRepository(context: context))
         do {
-            let count = try importer.importFromJSON(data)
-            importSummary = String(format: loc("backup_success_format"), count)
+            let data = try Data(contentsOf: url)
+            let count = try importer.importFromZIP(data)
+            statusMessage = String(format: loc("backup_success_format"), count)
         } catch {
-            importSummary = loc("backup_failed")
+            statusMessage = loc("backup_failed")
         }
     }
 }
