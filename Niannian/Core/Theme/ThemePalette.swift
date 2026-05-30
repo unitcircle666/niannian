@@ -5,21 +5,21 @@ enum ThemePalette: String, CaseIterable, Codable {
 
     var primary: Color {
         switch self {
-        case .slate:  Color(hex: 0xAAB7BF)
-        case .pink:   Color(hex: 0xE8B4B8)
-        case .purple: Color(hex: 0xC9B4E8)
-        case .blue:   Color(hex: 0xB4D8E8)
-        case .amber:  Color(hex: 0xE8D6B4)
+        case .slate:  Color(hex: 0xA6BFD0)
+        case .pink:   Color(hex: 0xF2B0C2)
+        case .purple: Color(hex: 0xC4B2EE)
+        case .blue:   Color(hex: 0x8FC8EC)
+        case .amber:  Color(hex: 0xF0D08C)
         }
     }
 
     var primaryDeep: Color {
         switch self {
-        case .slate:  Color(hex: 0x6E7F8A)
-        case .pink:   Color(hex: 0xD4889A)
-        case .purple: Color(hex: 0xA98AD4)
-        case .blue:   Color(hex: 0x8AB4D4)
-        case .amber:  Color(hex: 0xC9AE7E)
+        case .slate:  Color(hex: 0x5E84A6)
+        case .pink:   Color(hex: 0xE06A8C)
+        case .purple: Color(hex: 0x8E6BD6)
+        case .blue:   Color(hex: 0x4795CC)
+        case .amber:  Color(hex: 0xD49A3E)
         }
     }
 
@@ -37,5 +37,5 @@ enum ThemePalette: String, CaseIterable, Codable {
         }
     }
 
-    static let `default`: ThemePalette = .slate
+    static let `default`: ThemePalette = .blue
 }

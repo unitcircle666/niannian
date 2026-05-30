@@ -1,13 +1,13 @@
 import SwiftUI
 
 enum ColorTokens {
-    static let scaffold       = Color(hex: 0xFAF7F4)
-    static let canvas         = Color(hex: 0xF2EDE8)
+    static let scaffold       = Color(hex: 0xF4FAFE)   // 亮冷白底，去暖黄灰，整体提亮
+    static let canvas         = Color(hex: 0xEAF0F5)   // 冷白卡背景，与 scaffold 协调
     static let card           = Color(hex: 0xFFFFFF)
-    static let textPrimary    = Color(hex: 0x3D3A35)
-    static let textSecondary  = Color(hex: 0x6F6962)
-    static let textDisabled   = Color(hex: 0xB0A89F)
-    static let divider        = Color(hex: 0xECE6DF)
+    static let textPrimary    = Color(hex: 0x2B3640)   // 冷深蓝灰正文，配冷白底更干净
+    static let textSecondary  = Color(hex: 0x5F6B76)
+    static let textDisabled   = Color(hex: 0xA6B3BE)
+    static let divider        = Color(hex: 0xE5ECF2)
     static let success        = Color(hex: 0xB5C99A)
     static let danger         = Color(hex: 0xC97D78)   // 低饱和柔红，用于删除（不刺眼，配中性调性）
 }
