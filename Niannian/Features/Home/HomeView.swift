@@ -1,18 +1,43 @@
 import SwiftUI
 import SwiftData
 
+/// 主页：一次性任务 + 临近纪念日，按时间分组。List 提供原生右滑删除。
+/// 完成与删除均走二次确认（可"不再提示"），确认后硬删除（见「完成即销毁」）。
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Reminder.dueDate, order: .forward) private var reminders: [Reminder]
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
-    @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
+    @AppStorage(AppSettings.themeKey) private var themeRaw: String = ThemePalette.default.rawValue
+    @AppStorage(AppSettings.hapticKey) private var hapticEnabled: Bool = true
+    @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
+    @AppStorage(AppSettings.skipCompleteConfirmKey) private var skipCompleteConfirm: Bool = false
+    @AppStorage(AppSettings.skipDeleteConfirmKey) private var skipDeleteConfirm: Bool = false
+
     @State private var showingCompose = false
-    @State private var confettiTrigger: Int = 0
-    @State private var toastVisible: Bool = false
+    @State private var editingReminder: Reminder?
+    @State private var pending: PendingAction?
+    @State private var dontAskAgain = false
+    @State private var confettiTrigger = 0
+    @State private var toastVisible = false
     @State private var showingPaywall = false
 
-    private var theme: ThemePalette {
-        ThemePalette(rawValue: themeRaw) ?? .default
+    /// 待确认的动作（完成 / 删除某条）。
+    private enum PendingAction: Identifiable {
+        case complete(Reminder)
+        case delete(Reminder)
+        var id: String {
+            switch self {
+            case .complete(let r): return "c-\(r.id)"
+            case .delete(let r):   return "d-\(r.id)"
+            }
+        }
+    }
+
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
+
+    /// 直接从 @Query 派生的分组：按全局提前窗口过滤纪念日，数据变更时随 body 重算。
+    private var grouped: [HomeSection: [Reminder]] {
+        HomeViewModel.group(reminders, now: Date(), advanceDays: advanceDays,
+                            calculator: NextOccurrenceCalculator(converter: LunarConverter()))
     }
 
     var body: some View {
@@ -26,154 +51,181 @@ struct HomeView: View {
                 fab
             }
             .navigationBarHidden(true)
-            .sheet(isPresented: $showingCompose) {
-                ComposeSheet()
-                    .presentationDetents([.medium, .large])
-            }
+            .sheet(isPresented: $showingCompose) { ComposeSheet().presentationDetents([.medium, .large]) }
+            .sheet(item: $editingReminder) { r in ComposeSheet(editing: r).presentationDetents([.medium, .large]) }
+            .sheet(isPresented: $showingPaywall) { PaywallView() }
             .overlay { PetalConfetti(trigger: confettiTrigger, theme: theme) }
-            .overlay(alignment: .bottom) {
-                CompletionToast(visible: toastVisible, theme: theme)
-                    .padding(.bottom, 100)
-            }
-            .overlay(alignment: .top) {
-                if !Entitlements.shared.isLifetimeUnlocked {
-                    TrialBanner(
-                        daysLeft: TrialState.default.remainingDays(now: Date()),
-                        theme: theme,
-                        onTap: { showingPaywall = true }
-                    )
-                    .padding(.top, 110)
-                }
-            }
-            .sheet(isPresented: $showingPaywall) {
-                PaywallView()
-            }
+            .overlay(alignment: .bottom) { CompletionToast(visible: toastVisible, theme: theme).padding(.bottom, 100) }
+            .overlay { confirmOverlay }
+            .overlay(alignment: .top) { trialBannerOverlay }
         }
     }
 
-    /// 直接从 @Query 派生的分组,数据变更时随 body 同步重算,无异步竞态。
-    private var grouped: [HomeSection: [Reminder]] {
-        HomeViewModel.group(
-            reminders,
-            now: Date(),
-            calculator: NextOccurrenceCalculator(converter: LunarConverter())
-        )
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        let grouped = self.grouped
-        if grouped.values.contains(where: { !$0.isEmpty }) {
-            listBody(grouped: grouped)
+    /// 列表区：有内容渲染 List，全空渲染空态。
+    @ViewBuilder private var content: some View {
+        let g = grouped
+        if g.values.contains(where: { !$0.isEmpty }) {
+            listBody(g)
         } else {
-            Spacer()
-            EmptyStateView(theme: theme)
-            Spacer()
+            Spacer(); EmptyStateView(theme: theme); Spacer()
         }
     }
 
+    /// 顶部 header：日期 + 品牌名，右上纪念日入口与设置入口。
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(dateString)
-                    .font(.system(size: 13))
-                    .foregroundStyle(ColorTokens.textSecondary)
-                    .tracking(0.5)
-                Text("brand_name")
-                    .font(.system(size: 32, weight: .bold))
+                Text(dateString).font(.system(size: 13)).foregroundStyle(ColorTokens.textSecondary).tracking(0.5)
+                Text("brand_name").font(.system(size: 32, weight: .bold))
             }
             Spacer()
-            NavigationLink { SettingsView() } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 22))
-                    .foregroundStyle(ColorTokens.textSecondary)
+            HStack(spacing: 2) {
+                NavigationLink { AnniversaryListView() } label: {
+                    Image(systemName: "gift").font(.system(size: 21)).foregroundStyle(ColorTokens.textSecondary).padding(6)
+                }
+                NavigationLink { SettingsView() } label: {
+                    Image(systemName: "gearshape").font(.system(size: 21)).foregroundStyle(ColorTokens.textSecondary).padding(6)
+                }
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
     }
 
-    private func listBody(grouped: [HomeSection: [Reminder]]) -> some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(HomeSection.allCases) { section in
-                    if let items = grouped[section], !items.isEmpty {
-                        sectionLabel(section)
-                        ForEach(items) { r in
-                            if r.type == .anniversary {
-                                let next = NextOccurrenceCalculator(converter: LunarConverter())
-                                    .next(after: Date(), dueDate: r.dueDate, type: .anniversary, calendarKind: r.calendarKind) ?? r.dueDate
-                                AnniversaryRow(
-                                    reminder: r,
-                                    nextOccurrence: next,
-                                    daysUntil: DaysUntil.days(from: Date(), to: next),
-                                    theme: theme
-                                )
-                            } else {
-                                ReminderRow(
-                                    reminder: r,
-                                    onComplete: { complete(r) },
-                                    theme: theme
-                                )
-                            }
-                        }
+    /// List 主体：按分组渲染 Section，行带右滑删除。
+    private func listBody(_ g: [HomeSection: [Reminder]]) -> some View {
+        List {
+            ForEach(HomeSection.allCases) { section in
+                if let items = g[section], !items.isEmpty {
+                    Section {
+                        ForEach(items) { r in row(r) }
+                    } header: {
+                        Text(section.titleKey)
+                            .font(.system(size: 12, weight: .semibold)).tracking(1.2)
+                            .foregroundStyle(ColorTokens.textDisabled)
                     }
                 }
             }
-            .padding(.bottom, 96)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
+    }
+
+    /// 单行：纪念日行 tap 进编辑；一次性行完成圈点击触发完成确认。两者均支持右滑删除。
+    @ViewBuilder private func row(_ r: Reminder) -> some View {
+        Group {
+            if r.type == .anniversary {
+                let next = NextOccurrenceCalculator(converter: LunarConverter())
+                    .next(after: Date(), dueDate: r.dueDate, type: .anniversary, calendarKind: r.calendarKind) ?? r.dueDate
+                AnniversaryRow(reminder: r, nextOccurrence: next,
+                               daysUntil: DaysUntil.days(from: Date(), to: next), isNear: true, theme: theme)
+                    .contentShape(Rectangle())
+                    .onTapGesture { editingReminder = r }
+            } else {
+                ReminderRow(reminder: r, onTapCheck: { requestComplete(r) }, theme: theme)
+                    .contentShape(Rectangle())
+                    .onTapGesture { editingReminder = r }
+            }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) { requestDelete(r) } label: {
+                Label("confirm_delete", systemImage: "trash")
+            }
         }
     }
 
-    private func sectionLabel(_ section: HomeSection) -> some View {
-        Text(section.titleKey)
-            .font(.system(size: 12, weight: .semibold))
-            .tracking(1.2)
-            .foregroundStyle(ColorTokens.textDisabled)
-            .padding(.horizontal, 28)
-            .padding(.top, 18)
-            .padding(.bottom, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
+    /// 右下角悬浮新建按钮。
     private var fab: some View {
         Button(action: { showingCompose = true }) {
             Image(systemName: "plus")
-                .font(.system(size: 28, weight: .light))
-                .foregroundStyle(.white)
+                .font(.system(size: 28, weight: .light)).foregroundStyle(.white)
                 .frame(width: 60, height: 60)
-                .background(
-                    LinearGradient(
-                        colors: [theme.primary, theme.primaryDeep],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .background(LinearGradient(colors: [theme.primary, theme.primaryDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .clipShape(Circle())
                 .shadow(color: theme.primaryDeep.opacity(0.4), radius: 12, x: 0, y: 8)
         }
-        .padding(.trailing, 24)
-        .padding(.bottom, 32)
+        .padding(.trailing, 24).padding(.bottom, 32)
     }
 
-    private func complete(_ r: Reminder) {
-        let reminderId = r.id
+    /// 二次确认弹窗叠层：根据 pending 渲染完成 / 删除确认。
+    @ViewBuilder private var confirmOverlay: some View {
+        if let pending {
+            switch pending {
+            case .complete(let r):
+                ConfirmDialog(iconName: "checkmark", title: "confirm_complete_title",
+                              message: "confirm_complete_msg", confirmText: "confirm_complete_ok",
+                              isDestructive: false, theme: theme, dontAskAgain: $dontAskAgain,
+                              onCancel: dismissPending, onConfirm: { commitComplete(r) })
+            case .delete(let r):
+                ConfirmDialog(iconName: "trash", title: "confirm_delete_title",
+                              message: "confirm_delete_msg", confirmText: "confirm_delete",
+                              isDestructive: true, theme: theme, dontAskAgain: $dontAskAgain,
+                              onCancel: dismissPending, onConfirm: { commitDelete(r) })
+            }
+        }
+    }
+
+    /// 试用横幅叠层：未解锁时显示，点击进付费墙。
+    @ViewBuilder private var trialBannerOverlay: some View {
+        if !Entitlements.shared.isLifetimeUnlocked {
+            TrialBanner(daysLeft: TrialState.default.remainingDays(now: Date()), theme: theme,
+                        onTap: { showingPaywall = true })
+                .padding(.top, 110)
+        }
+    }
+
+    // MARK: - 完成
+
+    /// 请求完成：已勾"不再提示"直接执行，否则弹确认。
+    private func requestComplete(_ r: Reminder) {
+        if skipCompleteConfirm { commitComplete(r) } else { dontAskAgain = false; pending = .complete(r) }
+    }
+
+    /// 执行完成：震动 + 音效 + 庆祝叠层 + 硬删除，并按需写入"不再提示"。
+    private func commitComplete(_ r: Reminder) {
+        if dontAskAgain { skipCompleteConfirm = true }
+        pending = nil
         if hapticEnabled { Haptic.fire(.medium) }
         SoundPlayer.shared.play(.complete)
         confettiTrigger &+= 1
         toastVisible = true
+        delete(r)
+        Task { try? await Task.sleep(nanoseconds: 1_500_000_000); await MainActor.run { toastVisible = false } }
+    }
+
+    // MARK: - 删除
+
+    /// 请求删除：已勾"不再提示"直接执行，否则弹确认。
+    private func requestDelete(_ r: Reminder) {
+        if skipDeleteConfirm { commitDelete(r) } else { dontAskAgain = false; pending = .delete(r) }
+    }
+
+    /// 执行删除：震动 + 音效 + 硬删除，并按需写入"不再提示"。
+    private func commitDelete(_ r: Reminder) {
+        if dontAskAgain { skipDeleteConfirm = true }
+        pending = nil
+        if hapticEnabled { Haptic.fire(.soft) }
+        SoundPlayer.shared.play(.delete)
+        delete(r)
+    }
+
+    /// 关闭确认弹窗。
+    private func dismissPending() { pending = nil }
+
+    /// 统一硬删除 + 取消其通知。无回收站（见 CLAUDE.md 核心哲学）。
+    private func delete(_ r: Reminder) {
+        let id = r.id
         try? ReminderRepository(context: context).delete(r)
-        // grouped 是 @Query 的派生计算值,删除后 body 自动重算,无需手动 reload
         Task {
             let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
-            await scheduler.cancel(reminderId: reminderId)
-        }
-        Task {
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            await MainActor.run { toastVisible = false }
+            await scheduler.cancel(reminderId: id)
         }
     }
 
+    /// 顶部日期文案（MMMdEEEE）。
     private var dateString: String {
         let f = DateFormatter()
         f.setLocalizedDateFormatFromTemplate("MMMdEEEE")

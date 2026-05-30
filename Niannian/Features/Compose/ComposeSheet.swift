@@ -7,6 +7,14 @@ struct ComposeSheet: View {
     @State private var vm: ComposeViewModel?
     @State private var titleHasError = false
 
+    /// 编辑目标：nil 为新建，非 nil 为编辑（Phase 5 接入真实编辑逻辑）。
+    let editing: Reminder?
+
+    /// 新建 / 编辑双入口。Phase 5 前 editing 仅占位，不参与 vm 初始化。
+    init(editing: Reminder? = nil) {
+        self.editing = editing
+    }
+
     private var theme: ThemePalette {
         ThemePalette(rawValue: themeRaw) ?? .default
     }
