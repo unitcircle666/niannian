@@ -1,23 +1,28 @@
 import SwiftUI
 
+/// 新建 / 编辑提醒底部 sheet。editing 非 nil 为编辑态（预填 + 可删除）。
+/// HomeView 通过 ComposeSheet() 和 ComposeSheet(editing: r) 两种方式调用。
 struct ComposeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
+    @AppStorage(AppSettings.themeKey) private var themeRaw: String = ThemePalette.default.rawValue
+    @AppStorage(AppSettings.annivIntroSeenKey) private var annivIntroSeen: Bool = false
+    @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
+    @AppStorage(AppSettings.skipDeleteConfirmKey) private var skipDeleteConfirm: Bool = false
+
     @State private var vm: ComposeViewModel?
     @State private var titleHasError = false
+    @State private var showingIntro = false
+    @State private var showingDeleteConfirm = false
+    @State private var dontAskAgain = false
 
-    /// 编辑目标：nil 为新建，非 nil 为编辑（Phase 5 接入真实编辑逻辑）。
+    /// 编辑目标；nil 为新建，非 nil 为编辑（预填既有字段）。
     let editing: Reminder?
 
-    /// 新建 / 编辑双入口。Phase 5 前 editing 仅占位，不参与 vm 初始化。
-    init(editing: Reminder? = nil) {
-        self.editing = editing
-    }
+    /// 新建 / 编辑双入口。editing 默认 nil 保持 HomeView 的无参调用兼容。
+    init(editing: Reminder? = nil) { self.editing = editing }
 
-    private var theme: ThemePalette {
-        ThemePalette(rawValue: themeRaw) ?? .default
-    }
+    private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
     var body: some View {
         ZStack {
@@ -27,43 +32,49 @@ struct ComposeSheet: View {
                     .fill(Color.gray.opacity(0.3))
                     .frame(width: 40, height: 5)
                     .padding(.top, 12)
-
-                Text("compose_title")
+                Text(editing == nil ? "compose_title" : "compose_title_edit")
                     .font(.system(size: 18, weight: .semibold))
                     .padding(.bottom, 4)
-
                 titleField
-
                 typeSwitch
                 dateSection
-
                 if vm?.type == .anniversary {
+                    categoryPicker
                     calendarSwitch
-                    advanceDaysToggle
                 }
-
                 Spacer()
                 cta
+                if editing != nil { deleteButton }
             }
+            deleteConfirmOverlay
+        }
+        .sheet(isPresented: $showingIntro) {
+            AnniversaryIntroSheet(advanceDays: advanceDays, theme: theme,
+                                  onConfirm: { annivIntroSeen = true; showingIntro = false })
+                .presentationDetents([.medium])
         }
         .task {
             if vm == nil {
-                let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+                let scheduler = NotificationScheduler(
+                    calculator: NextOccurrenceCalculator(converter: LunarConverter())
+                )
                 vm = ComposeViewModel(
                     repo: ReminderRepository(context: context),
-                    scheduler: scheduler
+                    scheduler: scheduler,
+                    editing: editing
                 )
             }
         }
     }
 
+    /// 标题输入框，错误态显示红框。
     @ViewBuilder private var titleField: some View {
-        if let vm = vm {
+        if let vm {
             TextField("compose_placeholder", text: Binding(
                 get: { vm.title },
-                set: { newValue in
-                    vm.title = newValue
-                    if titleHasError && !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                set: { v in
+                    vm.title = v
+                    if titleHasError && !v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         titleHasError = false
                     }
                 }
@@ -74,18 +85,24 @@ struct ComposeSheet: View {
             .background(ColorTokens.card)
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(titleHasError ? Color.red.opacity(0.6) : Color.clear, lineWidth: 1.5)
+                    .stroke(titleHasError ? Color.red.opacity(0.6) : .clear, lineWidth: 1.5)
             )
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal, 24)
         }
     }
 
+    /// 一次性 / 纪念日切换器。首次切至纪念日时弹说明（新建模式）。
     @ViewBuilder private var typeSwitch: some View {
-        if let vm = vm {
+        if let vm {
             HStack(spacing: 4) {
-                option(String(localized: "compose_type_once"), isOn: vm.type == .once) { vm.type = .once }
-                option(String(localized: "compose_type_anniv"), isOn: vm.type == .anniversary) { vm.type = .anniversary }
+                option(String(localized: "compose_type_once"), isOn: vm.type == .once) {
+                    vm.type = .once
+                }
+                option(String(localized: "compose_type_anniv"), isOn: vm.type == .anniversary) {
+                    if !annivIntroSeen && editing == nil { showingIntro = true }
+                    vm.type = .anniversary
+                }
             }
             .padding(4)
             .background(ColorTokens.card)
@@ -94,6 +111,7 @@ struct ComposeSheet: View {
         }
     }
 
+    /// 构造单个选项胶囊按钮。
     private func option(_ text: String, isOn: Bool, tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
             Text(text)
@@ -101,15 +119,16 @@ struct ComposeSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .foregroundStyle(isOn ? .white : ColorTokens.textSecondary)
-                .background(isOn ? theme.primary : Color.clear)
+                .background(isOn ? theme.primary : .clear)
                 .clipShape(Capsule())
         }
     }
 
+    /// 日期时间选择器（所有类型均显示）。
     @ViewBuilder private var dateSection: some View {
-        if let vm = vm {
+        if let vm {
             DatePicker(
-                String(localized: "compose_when"),
+                "compose_when",
                 selection: Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 }),
                 displayedComponents: [.date, .hourAndMinute]
             )
@@ -118,12 +137,41 @@ struct ComposeSheet: View {
         }
     }
 
+    /// 纪念日类型三选：生日 / 结婚纪念日 / 其他，各配 SF Symbol 图标。
+    /// 仅 anniversary 类型时显示。
+    @ViewBuilder private var categoryPicker: some View {
+        if let vm {
+            HStack(spacing: 8) {
+                ForEach(AnniversaryCategory.allCases, id: \.self) { c in
+                    Button { vm.category = c } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: c.iconName).font(.system(size: 20))
+                            Text(c.displayName).font(.system(size: 12))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .foregroundStyle(vm.category == c ? theme.primaryDeep : ColorTokens.textSecondary)
+                        .background(vm.category == c ? theme.primary.opacity(0.12) : ColorTokens.card)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14)
+                                .strokeBorder(vm.category == c ? theme.primary : .clear, lineWidth: 1.5)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 24)
+        }
+    }
+
+    /// 农历/公历切换，仅纪念日类型时显示。
     @ViewBuilder private var calendarSwitch: some View {
-        if let vm = vm {
-            Picker(String(localized: "compose_calendar"), selection: Binding(
-                get: { vm.calendarKind },
-                set: { vm.calendarKind = $0 }
-            )) {
+        if let vm {
+            Picker(
+                "compose_calendar",
+                selection: Binding(get: { vm.calendarKind }, set: { vm.calendarKind = $0 })
+            ) {
                 Text("compose_calendar_gregorian").tag(CalendarKind.gregorian)
                 Text("compose_calendar_lunar").tag(CalendarKind.lunar)
             }
@@ -132,20 +180,10 @@ struct ComposeSheet: View {
         }
     }
 
-    @ViewBuilder private var advanceDaysToggle: some View {
-        if let vm = vm {
-            Toggle(String(localized: "compose_advance_3days"), isOn: Binding(
-                get: { vm.notifyAdvanceDays == 3 },
-                set: { vm.notifyAdvanceDays = $0 ? 3 : 0 }
-            ))
-            .tint(ColorTokens.success)
-            .padding(.horizontal, 24)
-        }
-    }
-
+    /// 主操作按钮：新建时"保存"，编辑时"更新"。
     private var cta: some View {
         Button(action: save) {
-            Text("compose_cta")
+            Text(editing == nil ? "compose_cta" : "compose_cta_edit")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
@@ -161,17 +199,60 @@ struct ComposeSheet: View {
                 .shadow(color: theme.primaryDeep.opacity(0.3), radius: 12, y: 6)
         }
         .padding(.horizontal, 24)
-        .padding(.bottom, 24)
+        .padding(.bottom, editing == nil ? 24 : 8)
     }
 
+    /// 编辑模式底部删除按钮，触发二次确认（除非已勾"不再提示"）。
+    private var deleteButton: some View {
+        Button {
+            if skipDeleteConfirm { performDelete() } else { dontAskAgain = false; showingDeleteConfirm = true }
+        } label: {
+            Label("compose_delete", systemImage: "trash")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(ColorTokens.danger)
+        }
+        .padding(.bottom, 20)
+    }
+
+    /// 删除二次确认弹窗覆盖层。
+    @ViewBuilder private var deleteConfirmOverlay: some View {
+        if showingDeleteConfirm {
+            ConfirmDialog(
+                iconName: "trash",
+                title: "confirm_delete_title",
+                message: "confirm_delete_msg",
+                confirmText: "confirm_delete",
+                isDestructive: true,
+                theme: theme,
+                dontAskAgain: $dontAskAgain,
+                onCancel: { showingDeleteConfirm = false },
+                onConfirm: {
+                    if dontAskAgain { skipDeleteConfirm = true }
+                    performDelete()
+                }
+            )
+        }
+    }
+
+    /// 保存：验证标题 -> 写入 -> 震动 + 音效 -> dismiss。
     private func save() {
-        guard let vm = vm else { return }
+        guard let vm else { return }
         do {
             try vm.save()
+            Haptic.fire(.light)
+            SoundPlayer.shared.play(.create)
             dismiss()
         } catch {
             titleHasError = true
         }
+    }
+
+    /// 执行删除：震动 + 音效 -> vm.delete -> dismiss。
+    private func performDelete() {
+        Haptic.fire(.soft)
+        SoundPlayer.shared.play(.delete)
+        try? vm?.delete()
+        dismiss()
     }
 }
 
