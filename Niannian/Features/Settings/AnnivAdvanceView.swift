@@ -1,8 +1,10 @@
 import SwiftUI
+import SwiftData
 
 /// 纪念日提前提醒设置子页（全局统一）。30 天 = 到期前每天提醒。
-/// Settings 入口在 Phase 8 接入；本 Phase 仅创建视图，保证独立可编译。
+/// 用户切换档位后立即用当前所有 reminder 重排通知，保持调度与设置同步。
 struct AnnivAdvanceView: View {
+    @Environment(\.modelContext) private var context
     @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
     @AppStorage(AppSettings.themeKey) private var themeRaw: String = ThemePalette.default.rawValue
     private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
@@ -23,6 +25,13 @@ struct AnnivAdvanceView: View {
         .background(ColorTokens.scaffold)
         .navigationTitle(Text("anniv_advance_title"))
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: advanceDays) {
+            let repo = ReminderRepository(context: context)
+            Task {
+                let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+                if let all = try? repo.all() { await scheduler.rescheduleAll(reminders: all) }
+            }
+        }
     }
 
     /// 单个档位行：天数标签 + 30 天的每日提醒说明 + 当前选中勾号。

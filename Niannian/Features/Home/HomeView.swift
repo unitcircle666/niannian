@@ -58,7 +58,14 @@ struct HomeView: View {
             .overlay(alignment: .bottom) { CompletionToast(visible: toastVisible, theme: theme).padding(.bottom, 100) }
             .overlay { confirmOverlay }
             .overlay(alignment: .top) { trialBannerOverlay }
+            .task { await rescheduleAllIfNeeded() }
         }
+    }
+
+    /// 启动时按当前所有 reminder 重排一次通知，确保换机/改设置后通知与数据一致。
+    private func rescheduleAllIfNeeded() async {
+        let scheduler = NotificationScheduler(calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+        await scheduler.rescheduleAll(reminders: reminders)
     }
 
     /// 列表区：有内容渲染 List，全空渲染空态。
