@@ -1,42 +1,84 @@
 import Foundation
 import Observation
 
-enum ComposeError: Error {
-    case emptyTitle
-}
+/// Compose 层的业务错误。
+enum ComposeError: Error { case emptyTitle }
 
+/// 新建 / 编辑提醒的视图模型。editing 非 nil 时为编辑态（预填 + 原地更新）。
+/// notifyAdvanceDays 一律写 0；提前提醒已改为全局设置，不由单条提醒存储。
 @MainActor
 @Observable
 final class ComposeViewModel {
     private let repo: ReminderRepository
     private let scheduler: NotificationScheduler?
+    /// 当前编辑的 Reminder；nil 表示新建模式。
+    private let editing: Reminder?
 
     var title: String = ""
     var type: ReminderType = .once
     var dueDate: Date = Date().addingTimeInterval(3600)
     var calendarKind: CalendarKind = .gregorian
-    var notifyAdvanceDays: Int = 0
+    /// 纪念日类型；once 模式下保存时强制覆写为 .other。
+    var category: AnniversaryCategory = .birthday
 
+    /// 标题最大长度（前端 + 后端双层约束）。
     static let maxTitleLength = 30
 
-    init(repo: ReminderRepository, scheduler: NotificationScheduler? = nil) {
+    /// 是否为编辑模式（供视图区分新建/编辑标题与操作）。
+    var isEditing: Bool { editing != nil }
+
+    /// 构造器。editing 非 nil 时预填已有 Reminder 字段。
+    init(repo: ReminderRepository, scheduler: NotificationScheduler? = nil, editing: Reminder? = nil) {
         self.repo = repo
         self.scheduler = scheduler
+        self.editing = editing
+        if let e = editing {
+            title = e.title
+            type = e.type
+            dueDate = e.dueDate
+            calendarKind = e.calendarKind
+            category = e.category
+        }
     }
 
+    /// 新建或更新提醒。
+    /// once 类型强制 calendarKind=.gregorian、category=.other。
+    /// notifyAdvanceDays 一律写 0（提前提醒已改全局设置）。
+    /// 标题为空时抛 ComposeError.emptyTitle。
     func save() throws {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ComposeError.emptyTitle }
-        let final = String(trimmed.prefix(Self.maxTitleLength))
-        let r = try repo.create(
-            title: final,
-            type: type,
-            dueDate: dueDate,
-            calendarKind: type == .anniversary ? calendarKind : .gregorian,
-            notifyAdvanceDays: type == .anniversary ? notifyAdvanceDays : 0
-        )
-        if let scheduler = scheduler {
-            Task { await scheduler.schedule(r) }
+        let finalTitle = String(trimmed.prefix(Self.maxTitleLength))
+        let kind: CalendarKind = type == .anniversary ? calendarKind : .gregorian
+        let cat: AnniversaryCategory = type == .anniversary ? category : .other
+        if let e = editing {
+            try repo.update(e) { r in
+                r.title = finalTitle
+                r.type = type
+                r.dueDate = dueDate
+                r.calendarKind = kind
+                r.category = cat
+            }
+            if let scheduler { Task { await scheduler.schedule(e) } }
+        } else {
+            let r = try repo.create(
+                title: finalTitle,
+                type: type,
+                dueDate: dueDate,
+                calendarKind: kind,
+                category: cat,
+                notifyAdvanceDays: 0
+            )
+            if let scheduler { Task { await scheduler.schedule(r) } }
         }
+    }
+
+    /// 删除当前编辑的提醒（编辑态底部"删除"按钮用）。
+    /// 新建模式下调用为空操作。无回收站（见 CLAUDE.md 核心哲学）。
+    func delete() throws {
+        guard let e = editing else { return }
+        let id = e.id
+        try repo.delete(e)
+        if let scheduler { Task { await scheduler.cancel(reminderId: id) } }
     }
 }
