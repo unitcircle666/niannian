@@ -5,6 +5,7 @@ struct PaywallView: View {
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @State private var purchasing = false
     @State private var purchaseFailed = false
+    @State private var showingSuccess = false
 
     private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
@@ -34,7 +35,6 @@ struct PaywallView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     feature(icon: "paintpalette", text: String(localized: "paywall_feature_themes"))
-                    feature(icon: "speaker.wave.2", text: String(localized: "paywall_feature_sounds"))
                     feature(icon: "arrow.up.doc", text: String(localized: "paywall_feature_updates"))
                     feature(icon: "lock.shield", text: String(localized: "paywall_feature_privacy"))
                 }
@@ -85,6 +85,9 @@ struct PaywallView: View {
                     .padding(20)
             }
         }
+        .fullScreenCover(isPresented: $showingSuccess) {
+            UnlockSuccessView(onDone: { showingSuccess = false; dismiss() })
+        }
     }
 
     private var priceLabel: String {
@@ -113,7 +116,7 @@ struct PaywallView: View {
         let ok = await PurchaseService.shared.purchase()
         purchasing = false
         if ok {
-            dismiss()
+            showingSuccess = true
         } else {
             purchaseFailed = true
         }
