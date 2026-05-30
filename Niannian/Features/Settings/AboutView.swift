@@ -9,18 +9,18 @@ struct AboutView: View {
         ScrollView {
             VStack(spacing: 18) {
                 Spacer().frame(height: 32)
-                Text("brand_name")
+                Text(loc("brand_name"))
                     .font(.system(size: 36, weight: .bold))
                 Text(verbatim: "v\(appVersion)")
                     .font(.system(size: 14))
                     .foregroundStyle(ColorTokens.textDisabled)
-                Text("about_tagline")
+                Text(loc("about_tagline"))
                     .font(.system(size: 16))
                     .foregroundStyle(ColorTokens.textSecondary)
                     .padding(.horizontal, 32)
                     .multilineTextAlignment(.center)
                 Spacer().frame(height: 32)
-                Text("about_footer")
+                Text(loc("about_footer"))
                     .font(.system(size: 12))
                     .foregroundStyle(ColorTokens.textDisabled)
                 Spacer()
@@ -28,7 +28,7 @@ struct AboutView: View {
             .frame(maxWidth: .infinity)
         }
         .background(ColorTokens.scaffold)
-        .navigationTitle(Text("about_nav_title"))
+        .navigationTitle(Text(loc("about_nav_title")))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

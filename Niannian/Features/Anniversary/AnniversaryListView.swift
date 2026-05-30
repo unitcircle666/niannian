@@ -23,7 +23,7 @@ struct AnniversaryListView: View {
             if anniversaries.isEmpty { emptyState } else { list }
             deleteOverlay
         }
-        .navigationTitle(Text("anniv_list_title"))
+        .navigationTitle(Text(loc("anniv_list_title")))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -46,7 +46,7 @@ struct AnniversaryListView: View {
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) { requestDelete(r) } label: { Label("confirm_delete", systemImage: "trash") }
+                        Button(role: .destructive) { requestDelete(r) } label: { Label(loc("confirm_delete"), systemImage: "trash") }
                     }
             }
         }
@@ -57,15 +57,15 @@ struct AnniversaryListView: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "gift").font(.system(size: 52, weight: .light)).foregroundStyle(theme.primaryDeep)
-            Text("anniv_list_empty").font(.system(size: 15)).foregroundStyle(ColorTokens.textSecondary)
+            Text(loc("anniv_list_empty")).font(.system(size: 15)).foregroundStyle(ColorTokens.textSecondary)
         }
     }
 
     /// 删除确认弹窗覆盖层。
     @ViewBuilder private var deleteOverlay: some View {
         if let r = pendingDelete {
-            ConfirmDialog(iconName: "trash", title: "confirm_delete_title", message: "confirm_delete_msg",
-                          confirmText: "confirm_delete", isDestructive: true, theme: theme, dontAskAgain: $dontAskAgain,
+            ConfirmDialog(iconName: "trash", title: loc("confirm_delete_title"), message: loc("confirm_delete_msg"),
+                          confirmText: loc("confirm_delete"), isDestructive: true, theme: theme, dontAskAgain: $dontAskAgain,
                           onCancel: { pendingDelete = nil },
                           onConfirm: { if dontAskAgain { skipDeleteConfirm = true }; commitDelete(r) })
         }

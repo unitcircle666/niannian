@@ -26,24 +26,24 @@ struct PaywallView: View {
                     .foregroundStyle(theme.primaryDeep)
 
                 VStack(spacing: 8) {
-                    Text("paywall_title")
+                    Text(loc("paywall_title"))
                         .font(.system(size: 24, weight: .bold))
-                    Text("paywall_subtitle")
+                    Text(loc("paywall_subtitle"))
                         .font(.system(size: 14))
                         .foregroundStyle(ColorTokens.textSecondary)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    feature(icon: "paintpalette", text: String(localized: "paywall_feature_themes"))
-                    feature(icon: "arrow.up.doc", text: String(localized: "paywall_feature_updates"))
-                    feature(icon: "lock.shield", text: String(localized: "paywall_feature_privacy"))
+                    feature(icon: "paintpalette", text: loc("paywall_feature_themes"))
+                    feature(icon: "arrow.up.doc", text: loc("paywall_feature_updates"))
+                    feature(icon: "lock.shield", text: loc("paywall_feature_privacy"))
                 }
                 .padding(.horizontal, 32)
 
                 Spacer()
 
                 if purchaseFailed {
-                    Text("paywall_failed")
+                    Text(loc("paywall_failed"))
                         .font(.system(size: 13))
                         .foregroundStyle(.red)
                         .padding(.bottom, 4)
@@ -52,7 +52,7 @@ struct PaywallView: View {
                 Button {
                     Task { await tap() }
                 } label: {
-                    Text(purchasing ? String(localized: "paywall_cta_processing") : priceLabel)
+                    Text(purchasing ? loc("paywall_cta_processing") : priceLabel)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -69,7 +69,7 @@ struct PaywallView: View {
                 .disabled(purchasing)
                 .padding(.horizontal, 24)
 
-                Button(String(localized: "paywall_restore")) {
+                Button(loc("paywall_restore")) {
                     Task { await PurchaseService.shared.restore() }
                 }
                 .font(.system(size: 13))
@@ -92,9 +92,9 @@ struct PaywallView: View {
 
     private var priceLabel: String {
         if let displayPrice = PurchaseService.shared.product?.displayPrice {
-            return String(format: String(localized: "paywall_cta_format"), displayPrice)
+            return String(format: loc("paywall_cta_format"), displayPrice)
         }
-        return String(localized: "paywall_cta_default")
+        return loc("paywall_cta_default")
     }
 
     private func feature(icon: String, text: String) -> some View {

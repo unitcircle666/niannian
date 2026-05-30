@@ -6,12 +6,12 @@ enum HomeSection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var titleKey: LocalizedStringKey {
+    var titleKey: String {
         switch self {
-        case .today:    "home_section_today"
-        case .tomorrow: "home_section_tomorrow"
-        case .thisWeek: "home_section_thisweek"
-        case .upcoming: "home_section_upcoming"
+        case .today:    loc("home_section_today")
+        case .tomorrow: loc("home_section_tomorrow")
+        case .thisWeek: loc("home_section_thisweek")
+        case .upcoming: loc("home_section_upcoming")
         }
     }
 }

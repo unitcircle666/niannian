@@ -61,7 +61,7 @@ final class NotificationScheduler {
                     at: date,
                     reminderId: r.id,
                     title: r.title,
-                    body: String(localized: "notif_advance_body"),
+                    body: loc("notif_advance_body"),
                     identifierSuffix: "advance-\(i)"
                 )
             }
@@ -88,8 +88,8 @@ final class NotificationScheduler {
 
     private func bodyFor(_ r: Reminder) -> String {
         switch r.type {
-        case .once:        return String(localized: "notif_body_once")
-        case .anniversary: return String(localized: "notif_body_anniv")
+        case .once:        return loc("notif_body_once")
+        case .anniversary: return loc("notif_body_anniv")
         }
     }
 

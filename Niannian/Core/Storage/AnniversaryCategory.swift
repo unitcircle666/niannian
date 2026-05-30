@@ -19,9 +19,9 @@ enum AnniversaryCategory: String, Codable, CaseIterable {
     /// 本地化显示名。
     var displayName: String {
         switch self {
-        case .birthday: return String(localized: "anniv_cat_birthday")
-        case .wedding:  return String(localized: "anniv_cat_wedding")
-        case .other:    return String(localized: "anniv_cat_other")
+        case .birthday: return loc("anniv_cat_birthday")
+        case .wedding:  return loc("anniv_cat_wedding")
+        case .other:    return loc("anniv_cat_other")
         }
     }
 }

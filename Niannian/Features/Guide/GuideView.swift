@@ -19,8 +19,8 @@ struct GuideView: View {
                 topBar
                 TabView(selection: $pageIndex) {
                     GuidePage(
-                        titleKey: "guide_page1_title",
-                        subtitleKey: "guide_page1_subtitle",
+                        titleKey: loc("guide_page1_title"),
+                        subtitleKey: loc("guide_page1_subtitle"),
                         lottieAsset: "guide_philosophy"
                     ) {
                         PhilosophyHero(theme: theme)
@@ -28,8 +28,8 @@ struct GuideView: View {
                     .tag(0)
 
                     GuidePage(
-                        titleKey: "guide_page2_title",
-                        subtitleKey: "guide_page2_subtitle",
+                        titleKey: loc("guide_page2_title"),
+                        subtitleKey: loc("guide_page2_subtitle"),
                         lottieAsset: "guide_features"
                     ) {
                         FeaturesHero(theme: theme)
@@ -37,8 +37,8 @@ struct GuideView: View {
                     .tag(1)
 
                     GuidePage(
-                        titleKey: "guide_page3_title",
-                        subtitleKey: "guide_page3_subtitle",
+                        titleKey: loc("guide_page3_title"),
+                        subtitleKey: loc("guide_page3_subtitle"),
                         lottieAsset: "guide_start"
                     ) {
                         StartHero(theme: theme)
@@ -71,7 +71,7 @@ struct GuideView: View {
             Spacer()
             if pageIndex < pageCount - 1 {
                 Button(action: finishGuide) {
-                    Text("guide_skip")
+                    Text(loc("guide_skip"))
                         .font(.system(size: 15))
                         .foregroundStyle(ColorTokens.textDisabled)
                 }
@@ -96,7 +96,7 @@ struct GuideView: View {
 
     private var cta: some View {
         Button(action: ctaTap) {
-            Text(pageIndex == pageCount - 1 ? "guide_start" : "guide_next")
+            Text(loc(pageIndex == pageCount - 1 ? "guide_start" : "guide_next"))
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)

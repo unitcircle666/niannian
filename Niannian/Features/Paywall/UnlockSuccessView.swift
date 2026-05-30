@@ -27,10 +27,10 @@ struct UnlockSuccessView: View {
                     .font(.system(size: 80))
                     .foregroundStyle(ColorTokens.success)
 
-                Text("unlock_success_title")
+                Text(loc("unlock_success_title"))
                     .font(.system(size: 24, weight: .bold))
 
-                Text("unlock_success_subtitle")
+                Text(loc("unlock_success_subtitle"))
                     .font(.system(size: 14))
                     .foregroundStyle(ColorTokens.textSecondary)
                     .multilineTextAlignment(.center)
@@ -40,7 +40,7 @@ struct UnlockSuccessView: View {
 
                 /// 完成按钮：跟随主题渐变色，点击后同时关闭成功屏与 Paywall。
                 Button(action: onDone) {
-                    Text("unlock_success_cta")
+                    Text(loc("unlock_success_cta"))
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)

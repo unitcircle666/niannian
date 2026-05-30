@@ -29,11 +29,11 @@ enum ThemePalette: String, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .slate:  return String(localized: "theme_slate")
-        case .pink:   return String(localized: "theme_pink")
-        case .purple: return String(localized: "theme_purple")
-        case .blue:   return String(localized: "theme_blue")
-        case .amber:  return String(localized: "theme_amber")
+        case .slate:  return loc("theme_slate")
+        case .pink:   return loc("theme_pink")
+        case .purple: return loc("theme_purple")
+        case .blue:   return loc("theme_blue")
+        case .amber:  return loc("theme_amber")
         }
     }
 

@@ -12,7 +12,7 @@ struct AnnivAdvanceView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Text("anniv_advance_intro")
+                Text(loc("anniv_advance_intro"))
                     .font(.system(size: 13)).foregroundStyle(ColorTokens.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28).padding(.top, 12).padding(.bottom, 4)
@@ -23,7 +23,7 @@ struct AnnivAdvanceView: View {
             .padding(.vertical, 12)
         }
         .background(ColorTokens.scaffold)
-        .navigationTitle(Text("anniv_advance_title"))
+        .navigationTitle(Text(loc("anniv_advance_title")))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: advanceDays) {
             let repo = ReminderRepository(context: context)
@@ -40,7 +40,7 @@ struct AnnivAdvanceView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label(d)).font(.system(size: 15)).foregroundStyle(ColorTokens.textPrimary)
                 if d == 30 {
-                    Text("anniv_advance_daily_note").font(.system(size: 12)).foregroundStyle(ColorTokens.textDisabled)
+                    Text(loc("anniv_advance_daily_note")).font(.system(size: 12)).foregroundStyle(ColorTokens.textDisabled)
                 }
             }
             Spacer()
@@ -53,7 +53,7 @@ struct AnnivAdvanceView: View {
 
     /// 档位的本地化标签：0 天 = 当天，其余 = "提前 N 天" 格式字符串。
     private func label(_ d: Int) -> String {
-        d == 0 ? String(localized: "anniv_advance_sameday")
-               : String(format: String(localized: "anniv_advance_days_fmt"), d)
+        d == 0 ? loc("anniv_advance_sameday")
+               : String(format: loc("anniv_advance_days_fmt"), d)
     }
 }

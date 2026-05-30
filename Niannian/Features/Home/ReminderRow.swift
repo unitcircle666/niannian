@@ -32,8 +32,8 @@ struct ReminderRow: View {
     /// 任务时间的本地化文案（ahmm）。
     private var timeLabel: String {
         let f = DateFormatter()
+        f.locale = LocalizationManager.shared.locale
         f.setLocalizedDateFormatFromTemplate("ahmm")
-        f.locale = Locale.current
         return f.string(from: reminder.dueDate)
     }
 }

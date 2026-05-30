@@ -17,7 +17,7 @@ struct TrialBanner: View {
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(ColorTokens.textPrimary)
                     Spacer()
-                    Text("trial_banner_cta")
+                    Text(loc("trial_banner_cta"))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(theme.primaryDeep)
                 }
@@ -31,8 +31,8 @@ struct TrialBanner: View {
 
     private func messageText(daysLeft: Int) -> String {
         if daysLeft <= 0 {
-            return String(localized: "trial_ended_message")
+            return loc("trial_ended_message")
         }
-        return String(format: String(localized: "trial_banner_format"), daysLeft)
+        return String(format: loc("trial_banner_format"), daysLeft)
     }
 }

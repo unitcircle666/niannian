@@ -15,12 +15,12 @@ struct AnniversaryIntroSheet: View {
                 .font(.system(size: 40))
                 .foregroundStyle(theme.primaryDeep)
                 .padding(.top, 28)
-            Text("anniv_intro_title")
+            Text(loc("anniv_intro_title"))
                 .font(.system(size: 20, weight: .bold))
             VStack(alignment: .leading, spacing: 14) {
-                line("anniv_intro_p1")
-                line("anniv_intro_p2")
-                Text(String(format: String(localized: "anniv_intro_p3_fmt"), advanceDays))
+                line(loc("anniv_intro_p1"))
+                line(loc("anniv_intro_p2"))
+                Text(String(format: loc("anniv_intro_p3_fmt"), advanceDays))
                     .font(.system(size: 14))
                     .foregroundStyle(ColorTokens.textSecondary)
                     .lineSpacing(3)
@@ -29,7 +29,7 @@ struct AnniversaryIntroSheet: View {
             .padding(.horizontal, 28)
             Spacer()
             Button(action: onConfirm) {
-                Text("anniv_intro_ok")
+                Text(loc("anniv_intro_ok"))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -50,7 +50,7 @@ struct AnniversaryIntroSheet: View {
     }
 
     /// 渲染一段说明文字（统一字体与颜色）。
-    private func line(_ key: LocalizedStringKey) -> some View {
+    private func line(_ key: String) -> some View {
         Text(key)
             .font(.system(size: 14))
             .foregroundStyle(ColorTokens.textSecondary)

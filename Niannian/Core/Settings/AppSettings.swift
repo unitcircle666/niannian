@@ -9,6 +9,7 @@ enum AppSettings {
     static let skipCompleteConfirmKey = "settings.skipCompleteConfirm"
     static let annivAdvanceDaysKey   = "settings.annivAdvanceDays"
     static let annivIntroSeenKey     = "guide.annivIntroSeen"
+    static let languageKey           = "settings.language"
 
     static let defaultAdvanceDays = 7
     /// 提前提醒可选档位（天）；30 表示"到期前每天提醒"。

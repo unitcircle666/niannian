@@ -5,7 +5,7 @@ struct CompletionToast: View {
     let theme: ThemePalette
 
     var body: some View {
-        Text("done_toast")
+        Text(loc("done_toast"))
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(theme.primaryDeep)
             .padding(.horizontal, 18)

@@ -41,7 +41,7 @@ struct ThemePickerView: View {
             .padding(.vertical, 12)
         }
         .background(ColorTokens.scaffold)
-        .navigationTitle(Text("theme_picker_title"))
+        .navigationTitle(Text(loc("theme_picker_title")))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingPaywall) { PaywallView() }
     }

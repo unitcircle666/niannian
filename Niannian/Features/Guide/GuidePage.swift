@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct GuidePage<Hero: View>: View {
-    let titleKey: LocalizedStringKey
-    let subtitleKey: LocalizedStringKey
+    let titleKey: String
+    let subtitleKey: String
     let lottieAsset: String
     @ViewBuilder let fallbackHero: () -> Hero
 

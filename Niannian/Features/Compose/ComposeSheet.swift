@@ -70,7 +70,7 @@ struct ComposeSheet: View {
     /// 标题输入框，错误态显示红框。
     @ViewBuilder private var titleField: some View {
         if let vm {
-            TextField("compose_placeholder", text: Binding(
+            TextField(loc("compose_placeholder"), text: Binding(
                 get: { vm.title },
                 set: { v in
                     vm.title = v
@@ -96,10 +96,10 @@ struct ComposeSheet: View {
     @ViewBuilder private var typeSwitch: some View {
         if let vm {
             HStack(spacing: 4) {
-                option(String(localized: "compose_type_once"), isOn: vm.type == .once) {
+                option(loc("compose_type_once"), isOn: vm.type == .once) {
                     vm.type = .once
                 }
-                option(String(localized: "compose_type_anniv"), isOn: vm.type == .anniversary) {
+                option(loc("compose_type_anniv"), isOn: vm.type == .anniversary) {
                     if !annivIntroSeen && editing == nil { showingIntro = true }
                     vm.type = .anniversary
                 }
@@ -172,8 +172,8 @@ struct ComposeSheet: View {
                 "compose_calendar",
                 selection: Binding(get: { vm.calendarKind }, set: { vm.calendarKind = $0 })
             ) {
-                Text("compose_calendar_gregorian").tag(CalendarKind.gregorian)
-                Text("compose_calendar_lunar").tag(CalendarKind.lunar)
+                Text(loc("compose_calendar_gregorian")).tag(CalendarKind.gregorian)
+                Text(loc("compose_calendar_lunar")).tag(CalendarKind.lunar)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 24)
@@ -207,7 +207,7 @@ struct ComposeSheet: View {
         Button {
             if skipDeleteConfirm { performDelete() } else { dontAskAgain = false; showingDeleteConfirm = true }
         } label: {
-            Label("compose_delete", systemImage: "trash")
+            Label(loc("compose_delete"), systemImage: "trash")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(ColorTokens.danger)
         }
@@ -219,9 +219,9 @@ struct ComposeSheet: View {
         if showingDeleteConfirm {
             ConfirmDialog(
                 iconName: "trash",
-                title: "confirm_delete_title",
-                message: "confirm_delete_msg",
-                confirmText: "confirm_delete",
+                title: loc("confirm_delete_title"),
+                message: loc("confirm_delete_msg"),
+                confirmText: loc("confirm_delete"),
                 isDestructive: true,
                 theme: theme,
                 dontAskAgain: $dontAskAgain,

@@ -26,7 +26,7 @@ struct AnniversaryRow: View {
                 }
                 HStack(spacing: 6) {
                     if reminder.calendarKind == .lunar {
-                        Text("compose_label_lunar")
+                        Text(loc("compose_label_lunar"))
                             .font(.system(size: 11))
                             .padding(.horizontal, 8).padding(.vertical, 1)
                             .background(.white.opacity(0.8)).clipShape(Capsule())
@@ -42,7 +42,7 @@ struct AnniversaryRow: View {
                 Text("\(daysUntil)")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(theme.primaryDeep)
-                Text("reminder_anniv_days_unit")
+                Text(loc("reminder_anniv_days_unit"))
                     .font(.system(size: 11))
                     .foregroundStyle(theme.primaryDeep)
             }
@@ -76,7 +76,7 @@ struct AnniversaryRow: View {
     private var nearbyTag: some View {
         HStack(spacing: 3) {
             Image(systemName: "bell").font(.system(size: 9))
-            Text("reminder_anniv_soon").font(.system(size: 11, weight: .medium))
+            Text(loc("reminder_anniv_soon")).font(.system(size: 11, weight: .medium))
         }
         .foregroundStyle(theme.primaryDeep)
         .padding(.horizontal, 8).padding(.vertical, 1)
@@ -86,8 +86,8 @@ struct AnniversaryRow: View {
     /// 下一次发生的本地化日期文案（MMMMd）。
     private var dateLabel: String {
         let f = DateFormatter()
+        f.locale = LocalizationManager.shared.locale
         f.setLocalizedDateFormatFromTemplate("MMMMd")
-        f.locale = Locale.current
         return f.string(from: nextOccurrence)
     }
 }

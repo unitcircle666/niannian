@@ -83,7 +83,7 @@ struct HomeView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(dateString).font(.system(size: 13)).foregroundStyle(ColorTokens.textSecondary).tracking(0.5)
-                Text("brand_name").font(.system(size: 32, weight: .bold))
+                Text(loc("brand_name")).font(.system(size: 32, weight: .bold))
             }
             Spacer()
             HStack(spacing: 2) {
@@ -139,7 +139,7 @@ struct HomeView: View {
         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) { requestDelete(r) } label: {
-                Label("confirm_delete", systemImage: "trash")
+                Label(loc("confirm_delete"), systemImage: "trash")
             }
         }
     }
@@ -162,13 +162,13 @@ struct HomeView: View {
         if let pending {
             switch pending {
             case .complete(let r):
-                ConfirmDialog(iconName: "checkmark", title: "confirm_complete_title",
-                              message: "confirm_complete_msg", confirmText: "confirm_complete_ok",
+                ConfirmDialog(iconName: "checkmark", title: loc("confirm_complete_title"),
+                              message: loc("confirm_complete_msg"), confirmText: loc("confirm_complete_ok"),
                               isDestructive: false, theme: theme, dontAskAgain: $dontAskAgain,
                               onCancel: dismissPending, onConfirm: { commitComplete(r) })
             case .delete(let r):
-                ConfirmDialog(iconName: "trash", title: "confirm_delete_title",
-                              message: "confirm_delete_msg", confirmText: "confirm_delete",
+                ConfirmDialog(iconName: "trash", title: loc("confirm_delete_title"),
+                              message: loc("confirm_delete_msg"), confirmText: loc("confirm_delete"),
                               isDestructive: true, theme: theme, dontAskAgain: $dontAskAgain,
                               onCancel: dismissPending, onConfirm: { commitDelete(r) })
             }
@@ -235,8 +235,8 @@ struct HomeView: View {
     /// 顶部日期文案（MMMdEEEE）。
     private var dateString: String {
         let f = DateFormatter()
+        f.locale = LocalizationManager.shared.locale
         f.setLocalizedDateFormatFromTemplate("MMMdEEEE")
-        f.locale = Locale.current
         return f.string(from: Date())
     }
 }

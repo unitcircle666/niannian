@@ -17,7 +17,7 @@ struct ExportImportView: View {
             VStack(spacing: 16) {
                 Spacer().frame(height: 24)
 
-                Text("backup_intro")
+                Text(loc("backup_intro"))
                     .font(.system(size: 14))
                     .foregroundStyle(ColorTokens.textSecondary)
                     .multilineTextAlignment(.center)
@@ -26,7 +26,7 @@ struct ExportImportView: View {
                 Button {
                     exportNow()
                 } label: {
-                    Label(String(localized: "backup_export"), systemImage: "square.and.arrow.up")
+                    Label(loc("backup_export"), systemImage: "square.and.arrow.up")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -45,7 +45,7 @@ struct ExportImportView: View {
                 Button {
                     showingImporter = true
                 } label: {
-                    Label(String(localized: "backup_restore"), systemImage: "square.and.arrow.down")
+                    Label(loc("backup_restore"), systemImage: "square.and.arrow.down")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(ColorTokens.textPrimary)
                         .frame(maxWidth: .infinity)
@@ -64,7 +64,7 @@ struct ExportImportView: View {
             }
         }
         .background(ColorTokens.scaffold)
-        .navigationTitle(Text("backup_nav_title"))
+        .navigationTitle(Text(loc("backup_nav_title")))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingShare) {
             if let url = exportedURL {
@@ -105,9 +105,9 @@ struct ExportImportView: View {
         let importer = BackupImporter(repo: repo)
         do {
             let count = try importer.importFromJSON(data)
-            importSummary = String(format: String(localized: "backup_success_format"), count)
+            importSummary = String(format: loc("backup_success_format"), count)
         } catch {
-            importSummary = String(localized: "backup_failed")
+            importSummary = loc("backup_failed")
         }
     }
 }

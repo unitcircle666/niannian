@@ -5,9 +5,9 @@ import SwiftUI
 /// 不违反「完成即销毁」：确认后仍硬删除，只多一步可永久关闭的提示。
 struct ConfirmDialog: View {
     let iconName: String
-    let title: LocalizedStringKey
-    let message: LocalizedStringKey
-    let confirmText: LocalizedStringKey
+    let title: String
+    let message: String
+    let confirmText: String
     let isDestructive: Bool
     let theme: ThemePalette
     @Binding var dontAskAgain: Bool
@@ -59,7 +59,7 @@ struct ConfirmDialog: View {
                         Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                     }
                 }
-                Text("confirm_dont_ask")
+                Text(loc("confirm_dont_ask"))
                     .font(.system(size: 13))
                     .foregroundStyle(ColorTokens.textSecondary)
             }
@@ -71,7 +71,7 @@ struct ConfirmDialog: View {
     private var buttons: some View {
         HStack(spacing: 10) {
             Button(action: onCancel) {
-                Text("confirm_cancel")
+                Text(loc("confirm_cancel"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(ColorTokens.textPrimary)
                     .frame(maxWidth: .infinity)
