@@ -53,13 +53,14 @@ struct HomeView: View {
             .navigationBarHidden(true)
             .sheet(isPresented: $showingCompose) { ComposeSheet().presentationDetents([.medium, .large]) }
             .sheet(item: $editingReminder) { r in ComposeSheet(editing: r).presentationDetents([.medium, .large]) }
-            .sheet(isPresented: $showingPaywall) { PaywallView() }
+            .navigationDestination(isPresented: $showingPaywall) { PaywallView() }
             .overlay { PetalConfetti(trigger: confettiTrigger, theme: theme) }
             .overlay(alignment: .bottom) { CompletionToast(visible: toastVisible, theme: theme).padding(.bottom, 100) }
             .overlay { confirmOverlay }
             .overlay(alignment: .top) { trialBannerOverlay }
             .task { await rescheduleAllIfNeeded() }
         }
+        .tint(theme.primaryDeep)
     }
 
     /// 启动时按当前所有 reminder 重排一次通知，确保换机/改设置后通知与数据一致。
@@ -146,15 +147,7 @@ struct HomeView: View {
 
     /// 右下角悬浮新建按钮。
     private var fab: some View {
-        Button(action: { showingCompose = true }) {
-            Image(systemName: "plus")
-                .font(.system(size: 28, weight: .light)).foregroundStyle(.white)
-                .frame(width: 60, height: 60)
-                .background(LinearGradient(colors: [theme.primary, theme.primaryDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .clipShape(Circle())
-                .shadow(color: theme.primaryDeep.opacity(0.4), radius: 12, x: 0, y: 8)
-        }
-        .padding(.trailing, 24).padding(.bottom, 32)
+        FloatingAddButton(theme: theme) { showingCompose = true }
     }
 
     /// 二次确认弹窗叠层：根据 pending 渲染完成 / 删除确认。

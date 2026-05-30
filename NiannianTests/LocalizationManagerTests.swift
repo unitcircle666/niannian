@@ -21,6 +21,15 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertEqual(loc("settings_title"), "设置")
     }
 
+    func test_loc_resolvesNewLanguages() {
+        LocalizationManager.shared.language = .ja
+        XCTAssertEqual(loc("settings_title"), "設定")
+        LocalizationManager.shared.language = .de
+        XCTAssertEqual(loc("settings_title"), "Einstellungen")
+        LocalizationManager.shared.language = .zhHant
+        XCTAssertEqual(loc("settings_title"), "設定")
+    }
+
     func test_locale_matchesLanguage() {
         LocalizationManager.shared.language = .en
         XCTAssertEqual(LocalizationManager.shared.locale.identifier, "en")

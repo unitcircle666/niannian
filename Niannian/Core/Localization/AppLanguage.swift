@@ -5,7 +5,13 @@ import Foundation
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case zhHans
+    case zhHant
     case en
+    case ja
+    case ko
+    case de
+    case fr
+    case es
 
     var id: String { rawValue }
 
@@ -14,7 +20,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: nil
         case .zhHans: "zh-Hans"
+        case .zhHant: "zh-Hant"
         case .en:     "en"
+        case .ja:     "ja"
+        case .ko:     "ko"
+        case .de:     "de"
+        case .fr:     "fr"
+        case .es:     "es"
         }
     }
 
@@ -24,20 +36,26 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: loc("language_system")
         case .zhHans: "简体中文"
+        case .zhHant: "繁體中文"
         case .en:     "English"
+        case .ja:     "日本語"
+        case .ko:     "한국어"
+        case .de:     "Deutsch"
+        case .fr:     "Français"
+        case .es:     "Español"
         }
     }
 
-    /// 判断当前语言是否中文环境（决定是否展示农历相关设置）。
+    /// 判断当前语言是否中文环境（决定是否展示农历相关设置）。农历为中国（含繁中地区）特有。
     /// `.system` 时回退系统首选语言前缀判断，便于单测注入。
     static func isChinese(
         _ language: AppLanguage,
         systemPreferred: [String] = Locale.preferredLanguages
     ) -> Bool {
         switch language {
-        case .zhHans: true
-        case .en:     false
+        case .zhHans, .zhHant: true
         case .system: systemPreferred.contains { $0.hasPrefix("zh") }
+        default: false
         }
     }
 }

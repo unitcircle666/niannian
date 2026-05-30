@@ -21,6 +21,19 @@ final class AppLanguageTests: XCTestCase {
     }
 
     func test_allCases_order() {
-        XCTAssertEqual(AppLanguage.allCases, [.system, .zhHans, .en])
+        XCTAssertEqual(AppLanguage.allCases, [.system, .zhHans, .zhHant, .en, .ja, .ko, .de, .fr, .es])
+    }
+
+    func test_isChinese_traditionalChinese_isTrue() {
+        XCTAssertTrue(AppLanguage.isChinese(.zhHant, systemPreferred: ["en"]))
+    }
+
+    func test_newLanguages_haveCodes() {
+        XCTAssertEqual(AppLanguage.ja.code, "ja")
+        XCTAssertEqual(AppLanguage.ko.code, "ko")
+        XCTAssertEqual(AppLanguage.zhHant.code, "zh-Hant")
+        XCTAssertEqual(AppLanguage.de.code, "de")
+        XCTAssertEqual(AppLanguage.fr.code, "fr")
+        XCTAssertEqual(AppLanguage.es.code, "es")
     }
 }

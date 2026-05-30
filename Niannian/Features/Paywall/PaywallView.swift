@@ -77,19 +77,6 @@ struct PaywallView: View {
                 .padding(.bottom, 24)
             }
         }
-        .overlay(alignment: .topTrailing) {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(ColorTokens.textSecondary)
-                    .frame(width: 32, height: 32)
-                    .background(ColorTokens.card)
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
-            }
-            .padding(.top, 16)
-            .padding(.trailing, 20)
-        }
         .fullScreenCover(isPresented: $showingSuccess) {
             UnlockSuccessView(onDone: { showingSuccess = false; dismiss() })
         }

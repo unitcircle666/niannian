@@ -23,13 +23,11 @@ struct AnniversaryListView: View {
             if anniversaries.isEmpty { emptyState } else { list }
             deleteOverlay
         }
+        .overlay(alignment: .bottomTrailing) {
+            FloatingAddButton(theme: theme) { showingCompose = true }
+        }
         .navigationTitle(Text(loc("anniv_list_title")))
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingCompose = true } label: { Image(systemName: "plus") }
-            }
-        }
         .sheet(isPresented: $showingCompose) { ComposeSheet().presentationDetents([.medium, .large]) }
         .sheet(item: $editing) { r in ComposeSheet(editing: r).presentationDetents([.medium, .large]) }
     }
