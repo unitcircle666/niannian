@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 
 struct SettingsView: View {
-    @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage("settings.showLunar") private var showLunar: Bool = true
@@ -28,13 +27,6 @@ struct SettingsView: View {
         ScrollView {
             VStack(spacing: 4) {
                 section("settings_section_sound") {
-                    NavigationLink {
-                        SoundPickerView(selected: $soundRaw)
-                    } label: {
-                        row(icon: "bell",
-                            title: String(localized: "settings_sound"),
-                            value: SoundIdentifier(rawValue: soundRaw)?.displayName)
-                    }
                     toggleRow(icon: "iphone.radiowaves.left.and.right", title: String(localized: "settings_haptic"), isOn: $hapticEnabled)
                 }
 

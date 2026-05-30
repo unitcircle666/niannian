@@ -5,7 +5,6 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Reminder.dueDate, order: .forward) private var reminders: [Reminder]
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
-    @AppStorage("settings.sound") private var soundRaw: String = SoundIdentifier.ding.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @State private var showingCompose = false
     @State private var confettiTrigger: Int = 0
@@ -160,8 +159,7 @@ struct HomeView: View {
     private func complete(_ r: Reminder) {
         let reminderId = r.id
         if hapticEnabled { Haptic.fire(.medium) }
-        let sound = SoundIdentifier(rawValue: soundRaw) ?? .ding
-        SoundPlayer.shared.play(sound)
+        SoundPlayer.shared.play(.complete)
         confettiTrigger &+= 1
         toastVisible = true
         try? ReminderRepository(context: context).delete(r)
