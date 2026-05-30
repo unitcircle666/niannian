@@ -9,6 +9,7 @@ enum ColorTokens {
     static let textDisabled   = Color(hex: 0xB0A89F)
     static let divider        = Color(hex: 0xECE6DF)
     static let success        = Color(hex: 0xB5C99A)
+    static let danger         = Color(hex: 0xC97D78)   // 低饱和柔红，用于删除（不刺眼，配中性调性）
 }
 
 extension Color {
