@@ -1,13 +1,40 @@
 import Foundation
 import UserNotifications
 
+/// 通知调度器：为每条 reminder 安排系统通知。
+/// 纪念日按全局 advanceDays 设置生成提前提醒，最多 30 条每日。
+/// 注意：iOS 单 app 待定通知上限 64。多个纪念日 ×30 天可能触顶；
+/// 本版接受该限制，后续可改为只为最近 N 个纪念日排每日提醒。
 @MainActor
 final class NotificationScheduler {
     private let calculator: NextOccurrenceCalculator
     private let center = UNUserNotificationCenter.current()
 
+    /// 初始化，注入 NextOccurrenceCalculator 以计算下一次发生时间。
     init(calculator: NextOccurrenceCalculator) {
         self.calculator = calculator
+    }
+
+    /// 计算纪念日提前提醒的触发日期（纯函数，便于单测）。
+    /// - advanceDays == 0：不提前（仅当天主提醒），返回空数组。
+    /// - 1..<30：到期前 advanceDays 天一条，早于 now 的过滤掉。
+    /// - >=30：到期前 30 天起每天一条，早于 now 的过滤掉。
+    static func advanceDates(next: Date, advanceDays: Int, now: Date) -> [Date] {
+        guard advanceDays > 0 else { return [] }
+        let cal = Calendar(identifier: .gregorian)
+        if advanceDays >= 30 {
+            return (1...30).compactMap { cal.date(byAdding: .day, value: -$0, to: next) }.filter { $0 > now }
+        }
+        if let dDate = cal.date(byAdding: .day, value: -advanceDays, to: next), dDate > now { return [dDate] }
+        return []
+    }
+
+    /// 读取全局提前天数。UserDefaults 未设置过时返回默认值（defaultAdvanceDays=7），
+    /// 避免 integer(forKey:) 缺键时返回 0 导致静默不提醒。
+    private static func globalAdvanceDays() -> Int {
+        UserDefaults.standard.object(forKey: AppSettings.annivAdvanceDaysKey) == nil
+            ? AppSettings.defaultAdvanceDays
+            : UserDefaults.standard.integer(forKey: AppSettings.annivAdvanceDaysKey)
     }
 
     /// 调度一个 reminder 的所有相关通知。会先清掉旧的，避免重复。
@@ -26,17 +53,16 @@ final class NotificationScheduler {
             identifierSuffix: "main"
         )
 
-        // 提前 N 天提醒（仅年度纪念日且 notifyAdvanceDays > 0）
-        if r.type == .anniversary && r.notifyAdvanceDays > 0 {
-            if let advanceDate = Calendar(identifier: .gregorian)
-                .date(byAdding: .day, value: -r.notifyAdvanceDays, to: next),
-               advanceDate > Date() {
+        // 纪念日：按全局提前设置排提前提醒（每条独立 identifier 后缀，便于取消）
+        if r.type == .anniversary {
+            let dates = Self.advanceDates(next: next, advanceDays: Self.globalAdvanceDays(), now: Date())
+            for (i, date) in dates.enumerated() {
                 await scheduleSingle(
-                    at: advanceDate,
+                    at: date,
                     reminderId: r.id,
-                    title: String(format: String(localized: "notif_advance_title_fmt"), r.title, r.notifyAdvanceDays),
+                    title: r.title,
                     body: String(localized: "notif_advance_body"),
-                    identifierSuffix: "advance"
+                    identifierSuffix: "advance-\(i)"
                 )
             }
         }
