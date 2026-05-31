@@ -75,6 +75,35 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertEqual(g[.upcoming]?.count, 1)
     }
 
+    /// 一次性任务时刻已过 -> 进「已过期」分组。
+    func test_once_pastTime_groupedInExpired() throws {
+        _ = try repo.create(title: "迟到", type: .once, dueDate: makeDate(2026, 5, 28, 9, 0),
+                             calendarKind: .gregorian, notifyAdvanceDays: 0)
+        let g = HomeViewModel.group(try repo.all(), now: now, advanceDays: 7,
+                                    calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+        XCTAssertEqual(g[.expired]?.count, 1)
+        XCTAssertNil(g[.today])
+    }
+
+    /// 一次性任务今天但还没到点 -> 进「今天」，不进「已过期」。
+    func test_once_todayFuture_groupedInToday() throws {
+        _ = try repo.create(title: "稍后", type: .once, dueDate: makeDate(2026, 5, 28, 15, 0),
+                             calendarKind: .gregorian, notifyAdvanceDays: 0)
+        let g = HomeViewModel.group(try repo.all(), now: now, advanceDays: 7,
+                                    calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+        XCTAssertEqual(g[.today]?.count, 1)
+        XCTAssertNil(g[.expired])
+    }
+
+    /// 纪念日永不进「已过期」（下一次发生恒在未来）。
+    func test_anniversary_neverExpired() throws {
+        _ = try repo.create(title: "生日", type: .anniversary, dueDate: makeDate(2020, 5, 28, 9, 0),
+                             calendarKind: .gregorian, category: .birthday, notifyAdvanceDays: 0)
+        let g = HomeViewModel.group(try repo.all(), now: now, advanceDays: 7,
+                                    calculator: NextOccurrenceCalculator(converter: LunarConverter()))
+        XCTAssertNil(g[.expired])
+    }
+
     private func makeDate(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
         Calendar(identifier: .gregorian).date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
     }

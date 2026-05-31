@@ -5,6 +5,8 @@ struct ReminderRow: View {
     let reminder: Reminder
     let onTapCheck: () -> Void
     let theme: ThemePalette
+    /// 是否过期（一次性任务过点）。仅影响时间文字颜色。
+    var isExpired: Bool = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -19,7 +21,7 @@ struct ReminderRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(timeLabel)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(theme.primaryDeep)
+                    .foregroundStyle(isExpired ? ColorTokens.danger : theme.primaryDeep)
                 Text(reminder.title)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(ColorTokens.textPrimary)

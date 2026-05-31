@@ -109,7 +109,7 @@ struct HomeView: View {
                     } header: {
                         Text(section.titleKey)
                             .font(.system(size: 12, weight: .semibold)).tracking(1.2)
-                            .foregroundStyle(ColorTokens.textDisabled)
+                            .foregroundStyle(section == .expired ? ColorTokens.danger : ColorTokens.textDisabled)
                     }
                 }
             }
@@ -130,7 +130,8 @@ struct HomeView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { editingReminder = r }
             } else {
-                ReminderRow(reminder: r, onTapCheck: { requestComplete(r) }, theme: theme)
+                ReminderRow(reminder: r, onTapCheck: { requestComplete(r) }, theme: theme,
+                            isExpired: r.type == .once && r.dueDate < Date())
                     .contentShape(Rectangle())
                     .onTapGesture { editingReminder = r }
             }

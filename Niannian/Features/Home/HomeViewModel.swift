@@ -48,10 +48,17 @@ final class HomeViewModel {
             // 纪念日超出提前窗口则不在首页展示(仍可在纪念日列表页看到)
             if r.type == .anniversary && days > advanceDays { continue }
             let section: HomeSection
-            if days <= 0 { section = .today }
-            else if days == 1 { section = .tomorrow }
-            else if cal.isDate(occurrence, equalTo: now, toGranularity: .weekOfYear) { section = .thisWeek }
-            else { section = .upcoming }
+            if r.type == .once && occurrence < now {
+                section = .expired                       // 一次性过点即进「已过期」
+            } else if days <= 0 {
+                section = .today                         // 今天且未过点
+            } else if days == 1 {
+                section = .tomorrow
+            } else if cal.isDate(occurrence, equalTo: now, toGranularity: .weekOfYear) {
+                section = .thisWeek
+            } else {
+                section = .upcoming
+            }
             result[section, default: []].append(r)
         }
         return result
