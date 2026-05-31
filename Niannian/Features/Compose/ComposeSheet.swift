@@ -104,8 +104,9 @@ struct ComposeSheet: View {
                         titleHasError = false
                     }
                 }
-            ))
+            ), axis: .vertical)
             .font(.system(size: 17))
+            .lineLimit(1...4)
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
             .background(ColorTokens.card)
@@ -161,16 +162,22 @@ struct ComposeSheet: View {
     /// 日期时间行：卡片内「什么时候」标签 + 紧凑选择器，pill 跟随主题色。
     @ViewBuilder private var dateSection: some View {
         if let vm {
+            let dueBinding = Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 })
             HStack {
                 Text(loc("compose_when"))
                     .font(.system(size: 15))
                     .foregroundStyle(ColorTokens.textSecondary)
                 Spacer()
-                DatePicker(
-                    "",
-                    selection: Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 }),
-                    displayedComponents: [.date, .hourAndMinute]
-                )
+                // 一次性任务限制不早于 onceLowerBound；纪念日不限，可选任意（含过去）日期。
+                Group {
+                    if vm.type == .anniversary {
+                        DatePicker("", selection: dueBinding,
+                                   displayedComponents: [.date, .hourAndMinute])
+                    } else {
+                        DatePicker("", selection: dueBinding, in: vm.onceLowerBound...,
+                                   displayedComponents: [.date, .hourAndMinute])
+                    }
+                }
                 .labelsHidden()
                 .datePickerStyle(.compact)
             }

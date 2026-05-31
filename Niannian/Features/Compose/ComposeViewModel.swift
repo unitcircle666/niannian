@@ -16,10 +16,15 @@ final class ComposeViewModel {
 
     var title: String = ""
     var type: ReminderType = .once
-    var dueDate: Date = Date().addingTimeInterval(3600)
+    var dueDate: Date
     var calendarKind: CalendarKind = .gregorian
     /// 纪念日类型；once 模式下保存时强制覆写为 .other。
     var category: AnniversaryCategory = .birthday
+
+    /// 一次性任务的最早可选时间（DatePicker 下限）。纪念日不受此约束，可任意时间。
+    /// 取「构造时刻」与「打开时已有 dueDate」较早者：既阻止新建/未来提醒选到过去，
+    /// 又不把已过期提醒强行抬到未来。
+    let onceLowerBound: Date
 
     /// 标题最大长度（前端 + 后端双层约束）。
     static let maxTitleLength = 30
@@ -28,10 +33,15 @@ final class ComposeViewModel {
     var isEditing: Bool { editing != nil }
 
     /// 构造器。editing 非 nil 时预填已有 Reminder 字段。
-    init(repo: ReminderRepository, scheduler: NotificationScheduler? = nil, editing: Reminder? = nil) {
+    /// now 注入便于单测固定时间；新建态默认时间即当前时间。
+    init(repo: ReminderRepository, scheduler: NotificationScheduler? = nil, editing: Reminder? = nil,
+         now: () -> Date = { Date() }) {
         self.repo = repo
         self.scheduler = scheduler
         self.editing = editing
+        let nowValue = now()
+        dueDate = nowValue
+        onceLowerBound = min(nowValue, editing?.dueDate ?? nowValue)
         if let e = editing {
             title = e.title
             type = e.type
@@ -51,11 +61,14 @@ final class ComposeViewModel {
         let finalTitle = String(trimmed.prefix(Self.maxTitleLength))
         let kind: CalendarKind = type == .anniversary ? calendarKind : .gregorian
         let cat: AnniversaryCategory = type == .anniversary ? category : .other
+        // 一次性任务向上夹紧到下限，兜底「纪念日态选过去日期后切回一次性」导致的残留过去值；
+        // 正常路径下 dueDate 已 >= onceLowerBound，此处为 no-op。纪念日不夹紧。
+        let finalDue = type == .once ? max(dueDate, onceLowerBound) : dueDate
         if let e = editing {
             try repo.update(e) { r in
                 r.title = finalTitle
                 r.type = type
-                r.dueDate = dueDate
+                r.dueDate = finalDue
                 r.calendarKind = kind
                 r.category = cat
             }
@@ -64,7 +77,7 @@ final class ComposeViewModel {
             let r = try repo.create(
                 title: finalTitle,
                 type: type,
-                dueDate: dueDate,
+                dueDate: finalDue,
                 calendarKind: kind,
                 category: cat,
                 notifyAdvanceDays: 0

@@ -7,11 +7,13 @@ struct ReminderRow: View {
     let theme: ThemePalette
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 4) {
             Button(action: onTapCheck) {
                 Circle()
                     .strokeBorder(ColorTokens.textDisabled, lineWidth: 1.5)
                     .frame(width: 22, height: 22)
+                    .frame(width: 44, height: 44)   // 扩大命中区至 44pt，圆圈视觉仍 22pt
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 2) {
@@ -21,10 +23,12 @@ struct ReminderRow: View {
                 Text(reminder.title)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(ColorTokens.textPrimary)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
             }
             Spacer()
         }
-        .padding(.horizontal, 18).padding(.vertical, 14)
+        .padding(.leading, 8).padding(.trailing, 18).padding(.vertical, 10)
         .background(ColorTokens.card)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }

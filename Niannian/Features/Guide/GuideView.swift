@@ -20,8 +20,7 @@ struct GuideView: View {
                 TabView(selection: $pageIndex) {
                     GuidePage(
                         titleKey: loc("guide_page1_title"),
-                        subtitleKey: loc("guide_page1_subtitle"),
-                        lottieAsset: "guide_philosophy"
+                        subtitleKey: loc("guide_page1_subtitle")
                     ) {
                         PhilosophyHero(theme: theme)
                     }
@@ -29,8 +28,7 @@ struct GuideView: View {
 
                     GuidePage(
                         titleKey: loc("guide_page2_title"),
-                        subtitleKey: loc("guide_page2_subtitle"),
-                        lottieAsset: "guide_features"
+                        subtitleKey: loc("guide_page2_subtitle")
                     ) {
                         FeaturesHero(theme: theme)
                     }
@@ -38,8 +36,7 @@ struct GuideView: View {
 
                     GuidePage(
                         titleKey: loc("guide_page3_title"),
-                        subtitleKey: loc("guide_page3_subtitle"),
-                        lottieAsset: "guide_start"
+                        subtitleKey: loc("guide_page3_subtitle")
                     ) {
                         StartHero(theme: theme)
                     }

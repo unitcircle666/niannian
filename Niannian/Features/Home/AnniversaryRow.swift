@@ -22,6 +22,8 @@ struct AnniversaryRow: View {
                     Text(reminder.title)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(ColorTokens.textPrimary)
+                        .lineLimit(2)
+                        .truncationMode(.tail)
                     if isNear { nearbyTag }
                 }
                 HStack(spacing: 6) {

@@ -46,6 +46,7 @@ struct HomeView: View {
                 ColorTokens.scaffold.ignoresSafeArea()
                 VStack(spacing: 0) {
                     header
+                    trialBanner
                     content
                 }
                 fab
@@ -57,7 +58,6 @@ struct HomeView: View {
             .overlay { PetalConfetti(trigger: confettiTrigger, theme: theme) }
             .overlay(alignment: .bottom) { CompletionToast(visible: toastVisible, theme: theme).padding(.bottom, 100) }
             .overlay { confirmOverlay }
-            .overlay(alignment: .top) { trialBannerOverlay }
             .task { await rescheduleAllIfNeeded() }
         }
         .tint(theme.primaryDeep)
@@ -168,12 +168,15 @@ struct HomeView: View {
         }
     }
 
-    /// 试用横幅叠层：未解锁时显示，点击进付费墙。
-    @ViewBuilder private var trialBannerOverlay: some View {
-        if !Entitlements.shared.isLifetimeUnlocked {
-            TrialBanner(daysLeft: TrialState.default.remainingDays(now: Date()), theme: theme,
-                        onTap: { showingPaywall = true })
-                .padding(.top, 110)
+    /// 试用横幅细条：未解锁且剩余 < 7 天时，固定显示在 header 与列表之间（不覆盖列表）。
+    /// 在 wrapper 内同时判定解锁与天数，避免 padding 包裹 EmptyView 时仍占空间。
+    @ViewBuilder private var trialBanner: some View {
+        let days = TrialState.default.remainingDays(now: Date())
+        if !Entitlements.shared.isLifetimeUnlocked && days < 7 {
+            TrialBanner(daysLeft: days, theme: theme, onTap: { showingPaywall = true })
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 8)
         }
     }
 
