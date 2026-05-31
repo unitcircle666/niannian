@@ -6,20 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
-    --bg: #FAF7F4; --canvas: #F2EDE8; --card: #FFFFFF;
-    --t1: #3D3A35; --t2: #6F6962; --t3: #B0A89F;
-    --divider: #ECE6DF; --success: #B5C99A;
-    --primary: #AAB7BF; --primary-deep: #6E7F8A;
+    --bg: #F4FAFE; --canvas: #EAF0F5; --card: #FFFFFF;
+    --t1: #2B3640; --t2: #5F6B76; --t3: #A6B3BE;
+    --divider: #E5ECF2; --success: #B5C99A;
+    --primary: #8FC8EC; --primary-deep: #4795CC;
     --danger: #C97D78;
-    --shadow: 0 6px 24px rgba(80,60,50,.06);
+    --shadow: 0 6px 24px rgba(40,70,100,.06);
     --r-card: 20px; --r-pill: 999px;
   }
   * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-  html, body { margin: 0; background: #E8E2DB;
+  html, body { margin: 0; background: #DCE4EA;
     font-family: "SF Pro Text", -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; color: var(--t1); }
   svg.ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-  .toolbar { position: sticky; top: 0; z-index: 100; background: #faf7f4ee; backdrop-filter: blur(12px);
+  .toolbar { position: sticky; top: 0; z-index: 100; background: #f4fafeee; backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--divider); padding: 12px 20px; }
   .toolbar h1 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
   .toolbar .sub { font-size: 12px; color: var(--t2); margin-bottom: 10px; }
@@ -45,7 +45,7 @@
   #deck.grid .item:hover { transform: translateY(-4px); }
 
   .phone { width: 393px; height: 852px; background: var(--bg); border-radius: 56px; border: 10px solid #1c1c1e;
-    box-shadow: var(--shadow), 0 30px 60px rgba(60,40,30,.18); position: relative; overflow: hidden; }
+    box-shadow: var(--shadow), 0 30px 60px rgba(30,55,85,.18); position: relative; overflow: hidden; }
   .phone::before { content: ""; position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
     width: 124px; height: 34px; background: #1c1c1e; border-radius: 20px; z-index: 30; }
   .screen { position: absolute; inset: 0; padding: 60px 0 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -71,7 +71,7 @@
   .sec { font-size: 12px; color: var(--t3); font-weight: 600; letter-spacing: 1px; margin: 18px 12px 8px; }
   .hint { font-size: 12px; color: var(--t3); margin: 4px 14px 8px; display: flex; align-items: center; gap: 4px; }
 
-  .banner { margin: 6px 16px 4px; display: flex; align-items: center; gap: 8px; background: rgba(170,183,191,.16);
+  .banner { margin: 6px 16px 4px; display: flex; align-items: center; gap: 8px; background: rgba(143,200,236,.16);
     border-radius: var(--r-pill); padding: 10px 16px; }
   .banner .i { color: var(--primary-deep); font-size: 15px; }
   .banner .txt { font-size: 13px; font-weight: 500; }
@@ -92,8 +92,8 @@
   .swipe .task { margin: 0; position: relative; transform: translateX(-84px); }
 
   .anniv { display: flex; align-items: center; gap: 14px; margin: 8px 0; padding: 16px 18px; border-radius: var(--r-card);
-    background: linear-gradient(135deg, rgba(170,183,191,.30), rgba(170,183,191,.16)); }
-  .anniv.glow { box-shadow: 0 0 0 1.5px var(--primary), 0 8px 22px rgba(170,183,191,.45); }
+    background: linear-gradient(135deg, rgba(143,200,236,.30), rgba(143,200,236,.16)); }
+  .anniv.glow { box-shadow: 0 0 0 1.5px var(--primary), 0 8px 22px rgba(143,200,236,.45); }
   .anniv .badge { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.72);
     display: flex; align-items: center; justify-content: center; color: var(--primary-deep); font-size: 20px; flex-shrink: 0; }
   .anniv .who { font-size: 16px; font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; }
@@ -107,12 +107,12 @@
   .anniv .cd .u { font-size: 11px; margin-top: 2px; }
 
   .fab { position: absolute; bottom: 32px; right: 24px; width: 60px; height: 60px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--primary-deep)); box-shadow: 0 8px 20px rgba(110,127,138,.4);
+    background: linear-gradient(135deg, var(--primary), var(--primary-deep)); box-shadow: 0 8px 20px rgba(71,149,204,.4);
     color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; z-index: 20; }
 
   .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px; }
   .empty .orb { width: 140px; height: 140px; border-radius: 50%; margin-bottom: 24px;
-    background: linear-gradient(135deg, rgba(170,183,191,.35), rgba(170,183,191,.15));
+    background: linear-gradient(135deg, rgba(143,200,236,.35), rgba(143,200,236,.15));
     display: flex; align-items: center; justify-content: center; color: var(--primary-deep); font-size: 52px; }
   .empty .l1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
   .empty .l2 { font-size: 14px; color: var(--t2); line-height: 1.5; }
@@ -142,9 +142,9 @@
   .types .ty { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px;
     border-radius: 14px; background: var(--card); font-size: 12px; color: var(--t2); border: 1.5px solid transparent; }
   .types .ty .tyi { font-size: 22px; }
-  .types .ty.on { border-color: var(--primary); color: var(--primary-deep); background: rgba(170,183,191,.12); }
+  .types .ty.on { border-color: var(--primary); color: var(--primary-deep); background: rgba(143,200,236,.12); }
   .cta { width: 100%; border: none; border-radius: var(--r-pill); padding: 16px; font-size: 17px; font-weight: 600; color: #fff;
-    background: linear-gradient(135deg, var(--primary), var(--primary-deep)); box-shadow: 0 8px 20px rgba(110,127,138,.3); }
+    background: linear-gradient(135deg, var(--primary), var(--primary-deep)); box-shadow: 0 8px 20px rgba(71,149,204,.3); }
   .del-link { text-align: center; color: var(--danger); font-size: 14px; font-weight: 600; margin-top: 14px; }
   .dim-note { font-size: 11px; color: var(--t3); text-align: center; margin: 2px 0 10px; }
 
@@ -152,8 +152,11 @@
     display: flex; align-items: center; justify-content: center; padding: 0 30px; }
   .alert { background: var(--card); border-radius: 24px; padding: 26px 22px 16px; width: 100%; max-width: 300px;
     text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
-  .alert .ai { font-size: 30px; margin-bottom: 12px; display: inline-flex; }
-  .alert .ai.del { color: var(--danger); } .alert .ai.go { color: var(--success); }
+  .alert .ai { width: 60px; height: 60px; border-radius: 50%; margin: 2px auto 16px; font-size: 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--primary-deep); background: rgba(143,200,236,.16); }
+  .alert .ai.del { color: var(--danger); background: rgba(201,125,120,.13); }
+  .alert .ai.go { color: var(--success); background: rgba(181,201,154,.18); }
   .alert .at { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
   .alert .ab { font-size: 13px; color: var(--t2); line-height: 1.55; margin-bottom: 16px; }
   .alert .dontask { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--t2); margin-bottom: 18px; }
@@ -189,16 +192,16 @@
   .guide .skip { text-align: right; padding: 0 24px; height: 30px; color: var(--t3); font-size: 15px; }
   .guide .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 40px; }
   .guide .orb { width: 200px; height: 200px; border-radius: 50%;
-    background: linear-gradient(135deg, rgba(170,183,191,.35), rgba(170,183,191,.12));
+    background: linear-gradient(135deg, rgba(143,200,236,.35), rgba(143,200,236,.12));
     display: flex; align-items: center; justify-content: center; color: var(--primary-deep); font-size: 74px; }
   .guide .gt { font-size: 28px; font-weight: 700; }
   .guide .gs { font-size: 16px; color: var(--t2); line-height: 1.55; }
   .guide .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
-  .guide .dots i { width: 8px; height: 8px; border-radius: 999px; background: rgba(176,168,159,.4); }
+  .guide .dots i { width: 8px; height: 8px; border-radius: 999px; background: rgba(166,179,190,.5); }
   .guide .dots i.on { width: 24px; background: var(--primary-deep); }
 
   .paywall { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 24px 24px;
-    background: linear-gradient(to bottom, rgba(170,183,191,.3), var(--bg) 60%); }
+    background: linear-gradient(to bottom, rgba(143,200,236,.3), var(--bg) 60%); }
   .paywall.win { background: linear-gradient(to bottom, rgba(181,201,154,.32), var(--bg) 62%); }
   .paywall .close { align-self: flex-end; color: var(--t2); font-size: 18px; padding: 8px; }
   .paywall .big-i { font-size: 80px; color: var(--primary-deep); margin: 12px 0; }
@@ -247,7 +250,7 @@
 
 <div class="toolbar">
   <h1>念念 · 交互原型 v3</h1>
-  <div class="sub">复刻当前代码 + 本轮需求（红 chip 为待开发）· slate 中性主题 · 音效全内置·跟随系统静音键·用户无需设置 · 文案示意</div>
+  <div class="sub">复刻当前代码 · 红 chip 为本轮新增项 · 天青默认主题（冷白提亮）· 音效全内置·跟随系统静音·用户无需设置 · 文案示意</div>
   <div class="bar" id="chips"></div>
 </div>
 
@@ -281,9 +284,10 @@
       <div class="banner hotspot" data-goto="paywall"><span class="i"><svg class="ic"><use href="#ic-spark"/></svg></span>
         <span class="txt">试用还剩 5 天</span><span class="bcta">解锁 ›</span></div>
       <div class="body">
-        <div class="sec">今天 TODAY</div>
+        <div class="sec" style="color:var(--danger)">已过期 OVERDUE</div>
         <div class="task"><div class="check hotspot" data-goto="confirm-complete"></div>
-          <div class="meta hotspot" data-goto="edit"><div class="when">上午 9:00</div><div class="text">交资料给王老师</div></div></div>
+          <div class="meta hotspot" data-goto="edit"><div class="when" style="color:var(--danger)">上午 9:00</div><div class="text">交资料给王老师</div></div></div>
+        <div class="sec">今天 TODAY</div>
         <div class="task"><div class="check hotspot" data-goto="confirm-complete"></div>
           <div class="meta hotspot" data-goto="edit"><div class="when">下午 6:30</div><div class="text">取快递</div></div></div>
         <div class="sec">明天 TOMORROW</div>
@@ -291,8 +295,8 @@
           <div class="meta hotspot" data-goto="edit"><div class="when">上午 10:00</div><div class="text">牙医复诊</div></div></div>
         <div class="sec">即将 UPCOMING</div>
         <div class="anniv glow hotspot" data-goto="edit"><div class="badge"><svg class="ic"><use href="#ic-gift"/></svg></div>
-          <div><div class="who">妈妈生日 <span class="nearby"><svg class="ic"><use href="#ic-soon"/></svg> 将至</span></div>
-            <div class="meta-l"><span class="lunar">农历</span>6月4日</div></div>
+          <div><div class="who">妈妈生日</div>
+            <div class="meta-l"><span class="lunar">农历</span>六月初四 · 7月8日</div></div>
           <div class="cd"><div class="n">5</div><div class="u">天</div></div></div>
         <div class="hint hotspot" data-goto="anniv-list"><svg class="ic"><use href="#ic-gift"/></svg> 仅显示 7 天内的纪念日 · 全部在「纪念日」里 ›</div>
       </div>
@@ -329,7 +333,7 @@
       <div class="alert-bd"><div class="alert">
         <div class="ai go"><svg class="ic"><use href="#ic-check"/></svg></div>
         <div class="at">完成这件事？</div>
-        <div class="ab">完成后它会立刻消失，<br>没有已完成列表，也无法找回。</div>
+        <div class="ab">完成了，不用再念着。<br>它会消失，无法找回。</div>
         <div class="dontask"><span class="box"></span> 以后不再提示</div>
         <div class="btns"><div class="b cancel hotspot" data-goto="home">再想想</div><div class="b go hotspot" data-goto="complete">完成</div></div>
       </div></div>
@@ -369,7 +373,7 @@
       <div class="alert-bd"><div class="alert">
         <div class="ai del"><svg class="ic"><use href="#ic-trash"/></svg></div>
         <div class="at">删除这件事？</div>
-        <div class="ab">删除后不可恢复——<br>放下了，就不再回来。</div>
+        <div class="ab">放下了，不用再念着。<br>它会消失，无法找回。</div>
         <div class="dontask"><span class="box on"><svg class="ic"><use href="#ic-check"/></svg></span> 以后不再提示</div>
         <div class="btns"><div class="b cancel hotspot" data-goto="home">取消</div><div class="b danger hotspot" data-goto="home">删除</div></div>
       </div></div>
@@ -456,13 +460,13 @@
         <div class="row"><div class="big">纪念日</div><div class="add hotspot" data-goto="anniv-intro"><svg class="ic"><use href="#ic-plus"/></svg></div></div></div>
       <div class="body">
         <div class="anniv glow hotspot" data-goto="edit"><div class="badge"><svg class="ic"><use href="#ic-gift"/></svg></div>
-          <div><div class="who">妈妈生日 <span class="nearby"><svg class="ic"><use href="#ic-soon"/></svg> 将至</span></div><div class="ty-tag">生日</div><div class="meta-l"><span class="lunar">农历</span>6月4日</div></div>
+          <div><div class="who">妈妈生日</div><div class="meta-l"><span class="lunar">农历</span>六月初四 · 7月8日</div></div>
           <div class="cd"><div class="n">5</div><div class="u">天</div></div></div>
         <div class="anniv hotspot" data-goto="edit"><div class="badge"><svg class="ic"><use href="#ic-heart"/></svg></div>
-          <div><div class="who">结婚纪念日</div><div class="ty-tag">结婚纪念日</div><div class="meta-l">6月20日</div></div>
+          <div><div class="who">结婚纪念日</div><div class="meta-l">6月20日</div></div>
           <div class="cd"><div class="n">21</div><div class="u">天</div></div></div>
         <div class="anniv hotspot" data-goto="edit"><div class="badge"><svg class="ic"><use href="#ic-calheart"/></svg></div>
-          <div><div class="who">入职纪念</div><div class="ty-tag">其他</div><div class="meta-l">9月1日</div></div>
+          <div><div class="who">入职纪念</div><div class="meta-l">9月1日</div></div>
           <div class="cd"><div class="n">94</div><div class="u">天</div></div></div>
         <div class="hint"><svg class="ic"><use href="#ic-pencil"/></svg> 点卡片编辑 · 左滑删除</div>
       </div>
@@ -482,9 +486,8 @@
         <div class="sec">纪念日</div>
         <div class="lrow hotspot" data-goto="anniv-advance"><div class="ico"><svg class="ic"><use href="#ic-cal"/></svg></div><div class="lt">提前提醒</div><div class="rt">7 天 <span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
         <div class="sec">外观</div>
-        <div class="lrow hotspot" data-goto="theme"><div class="ico"><svg class="ic"><use href="#ic-palette"/></svg></div><div class="lt">主题</div><div class="rt">石青 <span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
+        <div class="lrow hotspot" data-goto="theme"><div class="ico"><svg class="ic"><use href="#ic-palette"/></svg></div><div class="lt">主题</div><div class="rt">天青 <span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
         <div class="lrow"><div class="ico"><svg class="ic"><use href="#ic-globe"/></svg></div><div class="lt">语言</div><div class="rt">简体中文 <span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
-        <div class="lrow"><div class="ico"><svg class="ic"><use href="#ic-moon"/></svg></div><div class="lt">显示农历</div><div class="rt">开</div></div>
         <div class="sec">备份 · 关于</div>
         <div class="lrow hotspot" data-goto="backup"><div class="ico"><svg class="ic"><use href="#ic-up"/></svg></div><div class="lt">导出 / 导入</div><div class="rt"><span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
         <div class="lrow hotspot" data-goto="paywall"><div class="ico"><svg class="ic"><use href="#ic-unlock"/></svg></div><div class="lt">解锁完整版</div><div class="rt">¥18 <span class="chev"><svg class="ic"><use href="#ic-cr"/></svg></span></div></div>
@@ -519,12 +522,12 @@
     <div class="screen">
       <div class="nav-title"><div class="back hotspot" data-goto="settings"><svg class="ic"><use href="#ic-cl"/></svg> 设置</div><div class="mid">主题</div></div>
       <div class="body">
-        <div class="pick"><div class="dot" style="background:#AAB7BF"></div><div class="nm">石青</div><span class="ck"><svg class="ic"><use href="#ic-check"/></svg></span></div>
-        <div class="pick"><div class="dot" style="background:#E8B4B8"></div><div class="nm">樱粉</div></div>
-        <div class="pick hotspot" data-goto="paywall"><div class="dot" style="background:#C9B4E8"></div><div class="nm">雪青</div><span class="lk"><svg class="ic"><use href="#ic-lock"/></svg></span></div>
-        <div class="pick hotspot" data-goto="paywall"><div class="dot" style="background:#B4D8E8"></div><div class="nm">天青</div><span class="lk"><svg class="ic"><use href="#ic-lock"/></svg></span></div>
-        <div class="pick hotspot" data-goto="paywall"><div class="dot" style="background:#E8D6B4"></div><div class="nm">暖杏</div><span class="lk"><svg class="ic"><use href="#ic-lock"/></svg></span></div>
-        <div class="dim-note" style="margin-top:14px">免费：石青 + 樱粉 · 其余需解锁</div>
+        <div class="pick"><div class="dot" style="background:#A6BFD0"></div><div class="nm">石青</div></div>
+        <div class="pick"><div class="dot" style="background:#F2B0C2"></div><div class="nm">樱粉</div></div>
+        <div class="pick hotspot" data-goto="paywall"><div class="dot" style="background:#C4B2EE"></div><div class="nm">雪青</div><span class="lk"><svg class="ic"><use href="#ic-lock"/></svg></span></div>
+        <div class="pick"><div class="dot" style="background:#8FC8EC"></div><div class="nm">天青</div><span class="ck"><svg class="ic"><use href="#ic-check"/></svg></span></div>
+        <div class="pick hotspot" data-goto="paywall"><div class="dot" style="background:#F0D08C"></div><div class="nm">暖杏</div><span class="lk"><svg class="ic"><use href="#ic-lock"/></svg></span></div>
+        <div class="dim-note" style="margin-top:14px">免费：天青 + 石青 + 樱粉 · 其余需解锁</div>
       </div>
     </div>
   </div>
