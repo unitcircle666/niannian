@@ -1,6 +1,7 @@
 import XCTest
 @testable import Niannian
 
+/// AppLanguage 代码映射、中文判定及农历风格判定的单元测试。
 final class AppLanguageTests: XCTestCase {
     func test_code_mapping() {
         XCTAssertNil(AppLanguage.system.code)
@@ -35,5 +36,38 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.de.code, "de")
         XCTAssertEqual(AppLanguage.fr.code, "fr")
         XCTAssertEqual(AppLanguage.es.code, "es")
+    }
+
+    // MARK: - 农历风格判定
+
+    func test_lunarStyle_chinese_isZh() {
+        XCTAssertEqual(AppLanguage.lunarStyle(.zhHans), .zh)
+        XCTAssertEqual(AppLanguage.lunarStyle(.zhHant), .zh)
+    }
+
+    func test_lunarStyle_korean_isKo() {
+        XCTAssertEqual(AppLanguage.lunarStyle(.ko), .ko)
+    }
+
+    func test_lunarStyle_western_isNil() {
+        XCTAssertNil(AppLanguage.lunarStyle(.en))
+        XCTAssertNil(AppLanguage.lunarStyle(.ja))
+        XCTAssertNil(AppLanguage.lunarStyle(.de))
+        XCTAssertNil(AppLanguage.lunarStyle(.fr))
+        XCTAssertNil(AppLanguage.lunarStyle(.es))
+    }
+
+    func test_lunarStyle_system_followsPreferred() {
+        XCTAssertEqual(AppLanguage.lunarStyle(.system, systemPreferred: ["zh-Hans", "en"]), .zh)
+        XCTAssertEqual(AppLanguage.lunarStyle(.system, systemPreferred: ["ko-KR"]), .ko)
+        XCTAssertNil(AppLanguage.lunarStyle(.system, systemPreferred: ["en-US"]))
+        XCTAssertNil(AppLanguage.lunarStyle(.system, systemPreferred: []))
+    }
+
+    func test_usesLunar_matchesStyle() {
+        XCTAssertTrue(AppLanguage.usesLunar(.zhHant))
+        XCTAssertTrue(AppLanguage.usesLunar(.ko))
+        XCTAssertFalse(AppLanguage.usesLunar(.fr))
+        XCTAssertFalse(AppLanguage.usesLunar(.ja))
     }
 }

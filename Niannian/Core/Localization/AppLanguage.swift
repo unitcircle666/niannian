@@ -58,4 +58,33 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         default: false
         }
     }
+
+    /// 农历显示风格。决定是否显示农历及其写法（中文 / 韩语）。
+    enum LunarStyle: Equatable { case zh, ko }
+
+    /// 当前语言的农历风格：中文系→.zh、韩语→.ko、其余 nil（不显示农历）。
+    /// 日本已废农历、西语无农历文化，均返回 nil。`.system` 看系统首选语言前缀。
+    static func lunarStyle(
+        _ language: AppLanguage,
+        systemPreferred: [String] = Locale.preferredLanguages
+    ) -> LunarStyle? {
+        switch language {
+        case .zhHans, .zhHant: return .zh
+        case .ko: return .ko
+        case .system:
+            guard let first = systemPreferred.first else { return nil }
+            if first.hasPrefix("zh") { return .zh }
+            if first.hasPrefix("ko") { return .ko }
+            return nil
+        default: return nil
+        }
+    }
+
+    /// 是否显示农历（= 有农历风格）。供 compose 门控、设置等使用。
+    static func usesLunar(
+        _ language: AppLanguage,
+        systemPreferred: [String] = Locale.preferredLanguages
+    ) -> Bool {
+        lunarStyle(language, systemPreferred: systemPreferred) != nil
+    }
 }
