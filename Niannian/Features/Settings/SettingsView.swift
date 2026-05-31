@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
+    @AppStorage("settings.crashReporting") private var crashReportingEnabled: Bool = true
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
     @State private var localization = LocalizationManager.shared
@@ -36,6 +37,16 @@ struct SettingsView: View {
                     NavigationLink { ExportImportView() } label: {
                         row(icon: "square.and.arrow.up", title: loc("settings_export_import"), value: nil)
                     }
+                }
+                section(loc("settings_section_diagnostics")) {
+                    toggleRow(icon: "ladybug",
+                              title: loc("settings_crash_reporting"),
+                              isOn: $crashReportingEnabled)
+                    Text(loc("settings_crash_reporting_footer"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(ColorTokens.textDisabled)
+                        .padding(.horizontal, 28)
+                        .padding(.top, 6)
                 }
                 section(loc("settings_section_brand")) {
                     NavigationLink { PaywallView() } label: {
