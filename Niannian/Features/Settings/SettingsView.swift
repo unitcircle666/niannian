@@ -3,16 +3,10 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
-    @AppStorage("settings.showLunar") private var showLunar: Bool = true
     @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
     @State private var localization = LocalizationManager.shared
 
     private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
-
-    /// 农历相关设置仅在中文环境显示，跟随当前应用内选定语言。
-    private var shouldShowLunarSection: Bool {
-        AppLanguage.isChinese(localization.language)
-    }
 
     var body: some View {
         ScrollView {
@@ -36,11 +30,6 @@ struct SettingsView: View {
                         row(icon: "globe",
                             title: loc("settings_language"),
                             value: localization.language.displayName)
-                    }
-                }
-                if shouldShowLunarSection {
-                    section(loc("settings_section_lunar")) {
-                        toggleRow(icon: "moon.stars", title: loc("settings_show_lunar"), isOn: $showLunar)
                     }
                 }
                 section(loc("settings_section_backup")) {

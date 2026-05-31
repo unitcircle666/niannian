@@ -9,7 +9,6 @@ struct ComposeSheet: View {
     @AppStorage(AppSettings.annivIntroSeenKey) private var annivIntroSeen: Bool = false
     @AppStorage(AppSettings.annivAdvanceDaysKey) private var advanceDays: Int = AppSettings.defaultAdvanceDays
     @AppStorage(AppSettings.skipDeleteConfirmKey) private var skipDeleteConfirm: Bool = false
-    @AppStorage(AppSettings.showLunarKey) private var showLunar: Bool = true
     @State private var localization = LocalizationManager.shared
 
     @State private var vm: ComposeViewModel?
@@ -28,9 +27,9 @@ struct ComposeSheet: View {
 
     private var theme: ThemePalette { ThemePalette(rawValue: themeRaw) ?? .default }
 
-    /// 是否显示公历/农历选择：仅中文环境且开启「显示农历」时。农历是中国（含繁中地区）特有。
+    /// 是否显示公历/农历选择：仅农历文化语言（中文 zh-Hans/zh-Hant + 韩语 ko）。
     private var showsCalendarChoice: Bool {
-        AppLanguage.isChinese(localization.language) && showLunar
+        AppLanguage.usesLunar(localization.language)
     }
 
     var body: some View {
@@ -50,7 +49,7 @@ struct ComposeSheet: View {
                         dateSection
                         if vm?.type == .anniversary {
                             categoryPicker
-                            // 农历仅中国（含繁中地区）使用：非中文环境或关闭「显示农历」时不显示，统一公历。
+                            // 农历仅农历文化语言（中文 / 韩语）使用：其余语言统一公历，不显示此选择。
                             if showsCalendarChoice { calendarSwitch }
                         }
                     }

@@ -4,7 +4,6 @@ import Foundation
 enum AppSettings {
     static let themeKey              = "settings.theme"
     static let hapticKey             = "settings.haptic"
-    static let showLunarKey          = "settings.showLunar"
     static let skipDeleteConfirmKey  = "settings.skipDeleteConfirm"
     static let skipCompleteConfirmKey = "settings.skipCompleteConfirm"
     static let annivAdvanceDaysKey   = "settings.annivAdvanceDays"
