@@ -32,7 +32,7 @@ final class ComposeViewModelTests: XCTestCase {
     func test_save_validOnce_persists() throws {
         vm.title = "买礼物"
         vm.type = .once
-        vm.dueDate = Date()
+        vm.dueDate = Date().addingTimeInterval(3600)
         try vm.save()
         XCTAssertEqual(try repo.all().count, 1)
         XCTAssertEqual(try repo.all().first?.title, "买礼物")
@@ -42,7 +42,7 @@ final class ComposeViewModelTests: XCTestCase {
     func test_save_titleOver30Chars_truncatesTo30() throws {
         vm.title = String(repeating: "a", count: 50)
         vm.type = .once
-        vm.dueDate = Date()
+        vm.dueDate = Date().addingTimeInterval(3600)
         try vm.save()
         XCTAssertEqual(try repo.all().first?.title.count, 30)
     }
@@ -74,7 +74,7 @@ final class ComposeViewModelTests: XCTestCase {
         vm.title = "X"
         vm.type = .once
         vm.category = .wedding
-        vm.dueDate = Date()
+        vm.dueDate = Date().addingTimeInterval(3600)
         try vm.save()
         XCTAssertEqual(try repo.all().first?.category, .other)
     }
@@ -96,5 +96,38 @@ final class ComposeViewModelTests: XCTestCase {
         let editVm = ComposeViewModel(repo: repo, editing: r)
         try editVm.delete()
         XCTAssertEqual(try repo.all().count, 0)
+    }
+
+    /// 新建态默认时间为「当前 + 1 小时」。
+    func test_newOnce_defaultDueDateIsNowPlusOneHour() {
+        let fixed = Calendar(identifier: .gregorian)
+            .date(from: DateComponents(year: 2026, month: 5, day: 31, hour: 10, minute: 0))!
+        let v = ComposeViewModel(repo: repo, now: { fixed })
+        XCTAssertEqual(v.dueDate, fixed.addingTimeInterval(3600))
+    }
+
+    /// 新建一次性任务，时间早于现在 -> 抛 pastTime、不落库。
+    func test_save_newOnce_pastTime_throwsAndNotPersisted() {
+        let fixed = Calendar(identifier: .gregorian)
+            .date(from: DateComponents(year: 2026, month: 5, day: 31, hour: 10, minute: 0))!
+        let v = ComposeViewModel(repo: repo, now: { fixed })
+        v.title = "迟到的事"
+        v.type = .once
+        v.dueDate = fixed.addingTimeInterval(-60)
+        XCTAssertThrowsError(try v.save()) { error in
+            XCTAssertEqual(error as? ComposeError, .pastTime)
+        }
+        XCTAssertEqual(try! repo.all().count, 0)
+    }
+
+    /// 编辑已过期的一次性任务（只改标题、时间仍在过去）-> 不被 pastTime 拦截，可保存。
+    func test_save_editExpiredOnce_notBlocked() throws {
+        let past = Date().addingTimeInterval(-86400)
+        let r = try repo.create(title: "旧", type: .once, dueDate: past,
+                                calendarKind: .gregorian, notifyAdvanceDays: 0)
+        let editVm = ComposeViewModel(repo: repo, editing: r)
+        editVm.title = "改标题"
+        XCTAssertNoThrow(try editVm.save())
+        XCTAssertEqual(try repo.all().first?.title, "改标题")
     }
 }

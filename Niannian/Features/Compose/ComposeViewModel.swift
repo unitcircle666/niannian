@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Compose 层的业务错误。
-enum ComposeError: Error { case emptyTitle }
+enum ComposeError: Error, Equatable { case emptyTitle, pastTime }
 
 /// 新建 / 编辑提醒的视图模型。editing 非 nil 时为编辑态（预填 + 原地更新）。
 /// notifyAdvanceDays 一律写 0；提前提醒已改为全局设置，不由单条提醒存储。
@@ -13,6 +13,8 @@ final class ComposeViewModel {
     private let scheduler: NotificationScheduler?
     /// 当前编辑的 Reminder；nil 表示新建模式。
     private let editing: Reminder?
+    /// 注入的「现在」，供保存时校验过去时间用；默认系统时钟。
+    private let now: () -> Date
 
     var title: String = ""
     var type: ReminderType = .once
@@ -33,14 +35,15 @@ final class ComposeViewModel {
     var isEditing: Bool { editing != nil }
 
     /// 构造器。editing 非 nil 时预填已有 Reminder 字段。
-    /// now 注入便于单测固定时间；新建态默认时间即当前时间。
+    /// now 注入便于单测固定时间；新建态默认时间为当前时间 + 1 小时，避免用户未改时间直接保存落到过去。
     init(repo: ReminderRepository, scheduler: NotificationScheduler? = nil, editing: Reminder? = nil,
-         now: () -> Date = { Date() }) {
+         now: @escaping () -> Date = { Date() }) {
         self.repo = repo
         self.scheduler = scheduler
         self.editing = editing
+        self.now = now
         let nowValue = now()
-        dueDate = nowValue
+        dueDate = nowValue.addingTimeInterval(3600)
         onceLowerBound = min(nowValue, editing?.dueDate ?? nowValue)
         if let e = editing {
             title = e.title
@@ -54,21 +57,21 @@ final class ComposeViewModel {
     /// 新建或更新提醒。
     /// once 类型强制 calendarKind=.gregorian、category=.other。
     /// notifyAdvanceDays 一律写 0（提前提醒已改全局设置）。
-    /// 标题为空时抛 ComposeError.emptyTitle。
+    /// 标题为空时抛 ComposeError.emptyTitle；新建一次性任务时间早于现在则抛 ComposeError.pastTime。
     func save() throws {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ComposeError.emptyTitle }
+        // 仅「新建的一次性任务」拦截过去时间（面板长开导致时间流逝时兜底）。
+        // 编辑态不拦：允许编辑已过期任务、不强行抬高其时间。
+        if editing == nil && type == .once && dueDate < now() { throw ComposeError.pastTime }
         let finalTitle = String(trimmed.prefix(Self.maxTitleLength))
         let kind: CalendarKind = type == .anniversary ? calendarKind : .gregorian
         let cat: AnniversaryCategory = type == .anniversary ? category : .other
-        // 一次性任务向上夹紧到下限，兜底「纪念日态选过去日期后切回一次性」导致的残留过去值；
-        // 正常路径下 dueDate 已 >= onceLowerBound，此处为 no-op。纪念日不夹紧。
-        let finalDue = type == .once ? max(dueDate, onceLowerBound) : dueDate
         if let e = editing {
             try repo.update(e) { r in
                 r.title = finalTitle
                 r.type = type
-                r.dueDate = finalDue
+                r.dueDate = dueDate
                 r.calendarKind = kind
                 r.category = cat
             }
@@ -77,7 +80,7 @@ final class ComposeViewModel {
             let r = try repo.create(
                 title: finalTitle,
                 type: type,
-                dueDate: finalDue,
+                dueDate: dueDate,
                 calendarKind: kind,
                 category: cat,
                 notifyAdvanceDays: 0
