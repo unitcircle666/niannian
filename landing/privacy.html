@@ -33,12 +33,16 @@ hr { border: none; border-top: 1px solid #ECE6DF; margin: 48px 0; }
 <p><i>最后更新：2026-05-28</i></p>
 
 <h2>简短版本</h2>
-<p>念念是一个本地 App，<b>不收集任何个人数据</b>。你创建的所有提醒只存在你的设备和你自己的 iCloud Drive 里。</p>
+<p>念念是一个本地 App，<b>除匿名崩溃诊断外不收集任何个人数据</b>。你创建的所有提醒只存在你的设备和你自己的 iCloud Drive 里。</p>
 
 <h2>详细说明</h2>
 
 <h3>数据收集</h3>
-<p>本 App 不收集任何用户数据，不使用任何第三方分析、广告 SDK、追踪工具。</p>
+<p>除下文「崩溃诊断」外，本 App 不收集任何用户数据，不使用广告 SDK、不做用户追踪。</p>
+
+<h3>崩溃诊断</h3>
+<p>为定位并修复崩溃，在你同意后，App 通过 Sentry 收集<b>匿名崩溃诊断</b>（操作系统版本、设备型号、App 版本、崩溃调用栈）。<b>绝不收集你的提醒内容，不收集可识别你身份的信息，不用于追踪。</b>你可随时在「设置 → 诊断」关闭。</p>
+<p>第三方 SDK：Sentry（Functional Software, Inc.）—— 用途：崩溃诊断；数据：崩溃日志、设备 / 系统 / App 版本；隐私政策：<a href="https://sentry.io/privacy/">https://sentry.io/privacy/</a>。</p>
 
 <h3>数据存储</h3>
 <p>提醒数据以 SwiftData / SQLite 格式存储在你的设备本地。如果你启用了 iCloud Drive 备份，备份文件会保存在你自己的 iCloud 账户里，我们无权访问。</p>
@@ -60,12 +64,16 @@ hr { border: none; border-top: 1px solid #ECE6DF; margin: 48px 0; }
 <p><i>Last updated: 2026-05-28</i></p>
 
 <h2>Short version</h2>
-<p>Niannian is a local app. <b>We do not collect any personal data.</b> Every reminder you create lives only on your device and your own iCloud Drive.</p>
+<p>Niannian is a local app. <b>Apart from anonymous crash diagnostics, we do not collect any personal data.</b> Every reminder you create lives only on your device and your own iCloud Drive.</p>
 
 <h2>Details</h2>
 
 <h3>Data Collection</h3>
-<p>We collect zero user data. No third-party analytics, no ad SDK, no tracking.</p>
+<p>Apart from the "Crash Diagnostics" below, we collect zero user data. No ad SDK, no tracking.</p>
+
+<h3>Crash Diagnostics</h3>
+<p>To diagnose and fix crashes, with your consent the app collects <b>anonymous crash diagnostics</b> (OS version, device model, app version, crash stack trace) via Sentry. <b>It never collects your reminder content, no personally identifiable information, and is not used for tracking.</b> You can turn it off anytime under Settings → Diagnostics.</p>
+<p>Third-party SDK: Sentry (Functional Software, Inc.) — purpose: crash diagnostics; data: crash logs, device / OS / app version; privacy policy: <a href="https://sentry.io/privacy/">https://sentry.io/privacy/</a>.</p>
 
 <h3>Data Storage</h3>
 <p>Reminders are stored locally on your device via SwiftData / SQLite. If you enable iCloud Drive backup, the backup files live in your own iCloud account. We cannot access them.</p>

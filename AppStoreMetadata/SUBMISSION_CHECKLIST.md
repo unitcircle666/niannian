@@ -36,7 +36,7 @@
 ### 隐私
 - 隐私政策 URL：先把 `landing/privacy.html` 部署到公网（GitHub Pages / Vercel 等），URL 填这里
   - 部署前替换占位邮箱 `niannian-feedback@dwy.com`（`landing/privacy.html:53,80`）为真实反馈邮箱
-- App 隐私问卷：全选 **Data Not Collected**（纯本地存储，不收集任何数据）
+- App 隐私问卷：除「崩溃诊断」外其余全选 **Data Not Collected**。**Crash Data + Other Diagnostic Data** 申报为 **Not Linked to identity、Not used for tracking、用途 App Functionality**，数据处理方 Functional Software（Sentry）。崩溃上报默认开、设置可关、首启同意后才启用
 - 隐私清单 `Niannian/Resources/PrivacyInfo.xcprivacy` 随二进制自动上传，无需手动操作
 
 ### 定价与区域

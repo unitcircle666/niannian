@@ -113,4 +113,4 @@ Niannian/
 - `Niannian/Resources/Sounds/` 的 5 个 `.caf`（`ding / bell / drop / piano / celebrate`）由 `scripts/generate_sounds.py` 纯 Python 标准库合成（无第三方依赖、无版权问题），`make sounds` 重新生成；调音色改对应 `make_*()` 函数后重跑。**替换为外部素材时保持这 5 个文件名不变**（`SoundPlayer.play()` 按名加载，`SoundIdentifier.fileName` 写死）。
 - App Store 提审清单 / 双语 metadata 在 `AppStoreMetadata/`，照 `AppStoreMetadata/SUBMISSION_CHECKLIST.md` 走。
 - 隐私政策落地页 `landing/privacy.html`，部署到公开 URL 后填到 ASC。
-- App Privacy 必须全选 `Data Not Collected`（纯本地存储，不收集任何东西）。
+- App Privacy：除崩溃诊断外全选 `Data Not Collected`。崩溃上报经 Sentry（单 SDK，`Niannian/Core/CrashReporting/`），申报 `Crash Data` + `Other Diagnostic Data`（Not Linked、不用于 tracking），默认开、设置「诊断」可关、首启 Guide 同意后才初始化。**绝不上报提醒内容**（`sendDefaultPii=false`、无面包屑）。详见 `docs/superpowers/specs/2026-05-31-crash-reporting-integration-design.md`。
