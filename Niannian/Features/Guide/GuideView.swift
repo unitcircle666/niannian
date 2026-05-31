@@ -10,7 +10,8 @@ struct GuideView: View {
     private let pageCount = 3
 
     /// 隐私政策落地页公网地址，部署 landing/privacy.html 后替换。
-    private static let privacyPolicyURL = URL(string: "https://<<DEPLOYED_PRIVACY_URL>>")!
+    /// 占位用合法可解析 URL（.invalid 保留域），避免未替换时首启强解包崩溃；上线前必须替换为真实地址。
+    private static let privacyPolicyURL = URL(string: "https://REPLACE-ME.invalid/privacy")!
 
     private var theme: ThemePalette {
         ThemePalette(rawValue: themeRaw) ?? .default

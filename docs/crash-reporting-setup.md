@@ -62,7 +62,7 @@
 - 文件：`/Users/chances/WebstormProjects/niannian/Niannian/Features/Guide/GuideView.swift`
 - 第 13 行，把：
   ```swift
-  private static let privacyPolicyURL = URL(string: "https://<<DEPLOYED_PRIVACY_URL>>")!
+  private static let privacyPolicyURL = URL(string: "https://REPLACE-ME.invalid/privacy")!
   ```
   替换为真实 URL：
   ```swift
@@ -159,7 +159,7 @@ App Store Connect → 你的 App → `App 隐私 (App Privacy)` → `Edit`：
 
 ```bash
 cd /Users/chances/WebstormProjects/niannian
-grep -rn "<<PUBLIC_KEY>>\|<<DEPLOYED_PRIVACY_URL>>" Niannian
+grep -rn "<<PUBLIC_KEY>>\|REPLACE-ME.invalid" Niannian
 ```
 应**无输出**。还有输出说明 DSN 或隐私 URL 没填。
 
