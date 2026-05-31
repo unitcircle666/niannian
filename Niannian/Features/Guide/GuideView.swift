@@ -2,11 +2,15 @@ import SwiftUI
 
 struct GuideView: View {
     @AppStorage("guide.seen") private var guideSeen: Bool = false
+    @AppStorage("privacy.consented") private var privacyConsented: Bool = false
     @AppStorage("settings.theme") private var themeRaw: String = ThemePalette.default.rawValue
     @AppStorage("settings.haptic") private var hapticEnabled: Bool = true
     @State private var pageIndex: Int = 0
 
     private let pageCount = 3
+
+    /// 隐私政策落地页公网地址，部署 landing/privacy.html 后替换。
+    private static let privacyPolicyURL = URL(string: "https://<<DEPLOYED_PRIVACY_URL>>")!
 
     private var theme: ThemePalette {
         ThemePalette(rawValue: themeRaw) ?? .default
@@ -47,6 +51,7 @@ struct GuideView: View {
 
                 pageIndicator
                 cta
+                privacyConsentCaption
             }
         }
     }
@@ -112,6 +117,19 @@ struct GuideView: View {
         .padding(.bottom, 40)
     }
 
+    /// 首启隐私同意提示：可点开隐私政策。完成引导即视为同意（finishGuide 置位）。
+    private var privacyConsentCaption: some View {
+        Link(destination: Self.privacyPolicyURL) {
+            Text(loc("guide_privacy_consent"))
+                .font(.system(size: 12))
+                .foregroundStyle(ColorTokens.textDisabled)
+                .underline()
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 32)
+    }
+
     private func ctaTap() {
         if hapticEnabled { Haptic.fire(.light) }
         if pageIndex < pageCount - 1 {
@@ -126,6 +144,7 @@ struct GuideView: View {
     private func finishGuide() {
         if hapticEnabled { Haptic.fire(.success) }
         withAnimation(.easeInOut(duration: 0.35)) {
+            privacyConsented = true
             guideSeen = true
         }
     }
