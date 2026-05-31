@@ -124,10 +124,11 @@ struct ComposeSheet: View {
     @ViewBuilder private var typeSwitch: some View {
         if let vm {
             HStack(spacing: 0) {
-                typeSegment(.once, loc("compose_type_once")) { vm.type = .once }
+                typeSegment(.once, loc("compose_type_once")) { vm.type = .once; timeHasError = false }
                 typeSegment(.anniversary, loc("compose_type_anniv")) {
                     if !annivIntroSeen && editing == nil { showingIntro = true }
                     vm.type = .anniversary
+                    timeHasError = false   // 切到纪念日无时间约束，清除可能残留的过期提示
                 }
             }
             .padding(4)
