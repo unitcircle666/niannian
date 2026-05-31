@@ -85,12 +85,22 @@ struct AnniversaryRow: View {
         .background(.white.opacity(0.7)).clipShape(Capsule())
     }
 
-    /// 下一次发生的本地化日期文案（MMMMd）。
+    /// 下一次发生的日期文案。
+    /// 公历项：本地化公历日（MMMMd）。
+    /// 农历项（zh/ko）：「农历串 · 公历落点」，如「六月初四 · 7月8日」。
+    /// 农历项在非 zh/ko 语言下（历史 / 导入数据）：回退只显公历落点。
     private var dateLabel: String {
         let f = DateFormatter()
         f.locale = LocalizationManager.shared.locale
         f.setLocalizedDateFormatFromTemplate("MMMMd")
-        return f.string(from: nextOccurrence)
+        let gregorian = f.string(from: nextOccurrence)
+        guard reminder.calendarKind == .lunar else { return gregorian }
+        let lunar = LunarConverter().toLunar(nextOccurrence)
+        guard let lunarStr = LunarFormatter().string(for: lunar,
+                                                      language: LocalizationManager.shared.language) else {
+            return gregorian
+        }
+        return "\(lunarStr) · \(gregorian)"
     }
 }
 
