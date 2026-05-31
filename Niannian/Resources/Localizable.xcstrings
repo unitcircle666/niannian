@@ -6364,7 +6364,60 @@
       }
     },
     "🌷": {},
-    "🎂": {}
+    "🎂": {},
+    "compose_time_past": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间已过，请重选"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間已過，請重選"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That time has passed — please pick a later time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その時刻は過ぎています。後の時刻を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 지난 시간이에요. 이후 시간을 선택해 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zeitpunkt liegt in der Vergangenheit – bitte wähle einen späteren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet horaire est déjà passé — choisis un horaire ultérieur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa hora ya pasó: elige una hora posterior."
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

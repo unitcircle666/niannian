@@ -13,6 +13,7 @@ struct ComposeSheet: View {
 
     @State private var vm: ComposeViewModel?
     @State private var titleHasError = false
+    @State private var timeHasError = false
     @State private var showingIntro = false
     @State private var showingDeleteConfirm = false
     @State private var dontAskAgain = false
@@ -159,32 +160,42 @@ struct ComposeSheet: View {
     }
 
     /// 日期时间行：卡片内「什么时候」标签 + 紧凑选择器，pill 跟随主题色。
+    /// 一次性时间早于现在时，卡片下方显示内联红字提示。
     @ViewBuilder private var dateSection: some View {
         if let vm {
-            let dueBinding = Binding(get: { vm.dueDate }, set: { vm.dueDate = $0 })
-            HStack {
-                Text(loc("compose_when"))
-                    .font(.system(size: 15))
-                    .foregroundStyle(ColorTokens.textSecondary)
-                Spacer()
-                // 一次性任务限制不早于 onceLowerBound；纪念日不限，可选任意（含过去）日期。
-                Group {
-                    if vm.type == .anniversary {
-                        DatePicker("", selection: dueBinding,
-                                   displayedComponents: [.date, .hourAndMinute])
-                    } else {
-                        DatePicker("", selection: dueBinding, in: vm.onceLowerBound...,
-                                   displayedComponents: [.date, .hourAndMinute])
+            let dueBinding = Binding(get: { vm.dueDate }, set: { vm.dueDate = $0; timeHasError = false })
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(loc("compose_when"))
+                        .font(.system(size: 15))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                    Spacer()
+                    // 一次性任务限制不早于 onceLowerBound；纪念日不限，可选任意（含过去）日期。
+                    Group {
+                        if vm.type == .anniversary {
+                            DatePicker("", selection: dueBinding,
+                                       displayedComponents: [.date, .hourAndMinute])
+                        } else {
+                            DatePicker("", selection: dueBinding, in: vm.onceLowerBound...,
+                                       displayedComponents: [.date, .hourAndMinute])
+                        }
                     }
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
                 }
-                .labelsHidden()
-                .datePickerStyle(.compact)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(ColorTokens.card)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .tint(theme.primaryDeep)
+
+                if timeHasError {
+                    Text(loc("compose_time_past"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(ColorTokens.danger)
+                        .padding(.horizontal, 4)
+                }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(ColorTokens.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .tint(theme.primaryDeep)
             .padding(.horizontal, 24)
         }
     }
@@ -292,7 +303,7 @@ struct ComposeSheet: View {
         }
     }
 
-    /// 保存：验证标题 -> 写入 -> 震动 + 音效 -> dismiss。
+    /// 保存：验证标题/时间 -> 写入 -> 震动 + 音效 -> dismiss。
     private func save() {
         guard let vm else { return }
         do {
@@ -300,6 +311,8 @@ struct ComposeSheet: View {
             Haptic.fire(.light)
             SoundPlayer.shared.play(.create)
             dismiss()
+        } catch ComposeError.pastTime {
+            timeHasError = true
         } catch {
             titleHasError = true
         }
