@@ -51,7 +51,9 @@ struct GuideView: View {
 
                 pageIndicator
                 cta
-                privacyConsentCaption
+                if pageIndex == pageCount - 1 {
+                    privacyConsentCaption
+                }
             }
         }
     }
@@ -72,7 +74,7 @@ struct GuideView: View {
         HStack {
             Spacer()
             if pageIndex < pageCount - 1 {
-                Button(action: finishGuide) {
+                Button(action: skipToLastPage) {
                     Text(loc("guide_skip"))
                         .font(.system(size: 15))
                         .foregroundStyle(ColorTokens.textDisabled)
@@ -128,6 +130,14 @@ struct GuideView: View {
         }
         .padding(.horizontal, 32)
         .padding(.bottom, 32)
+    }
+
+    /// 跳过引导：跳到末页而非直接结束，确保用户先看到隐私同意提示再决定。
+    private func skipToLastPage() {
+        if hapticEnabled { Haptic.fire(.light) }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+            pageIndex = pageCount - 1
+        }
     }
 
     private func ctaTap() {
