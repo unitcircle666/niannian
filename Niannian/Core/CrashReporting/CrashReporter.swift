@@ -43,6 +43,6 @@ final class CrashReporter {
         }
     }
 
-    /// Sentry 项目 DSN。替换为 sentry.io 控制台你的 iOS 项目 DSN。
-    private static let dsn = "https://<<PUBLIC_KEY>>@o<<ORG>>.ingest.sentry.io/<<PROJECT_ID>>"
+    /// Sentry 项目 DSN（EU/de 节点，公开 ingest key，可入库）。
+    private static let dsn = "https://1f9f229871398bce11dbb020472f71f8@o4511487552585728.ingest.de.sentry.io/4511487555862608"
 }
