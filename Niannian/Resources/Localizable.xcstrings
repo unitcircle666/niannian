@@ -3,6 +3,84 @@
   "strings": {
     "": {},
     "%lld": {},
+    "thought_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Funken" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Sparks" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Chispas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Étincelles" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ひらめき" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "번뜩임" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "闪电胶囊" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "閃電膠囊" } }
+      }
+    },
+    "thought_list_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Noch keine Funken festgehalten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No sparks captured yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay chispas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune étincelle capturée" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "まだひらめきがありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아직 기록된 생각이 없습니다" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "还没有记录想法" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "還沒有記錄想法" } }
+      }
+    },
+    "thought_compose_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Woran denkst du gerade?" } },
+        "en": { "stringUnit": { "state": "translated", "value": "What's on your mind?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿En qué piensas?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "À quoi penses-tu ?" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "いま何を考えていますか？" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "지금 무슨 생각을 하고 있나요?" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "此刻在想什么？" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "此刻在想什麼？" } }
+      }
+    },
+    "thought_compose_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Funken festhalten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Capture a spark" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Captura una chispa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Capturer une étincelle" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ひらめきを記録" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "순간을 기록" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "记录此刻" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "記錄此刻" } }
+      }
+    },
+    "thought_compose_title_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Funken bearbeiten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Edit spark" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Editar chispa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifier l'étincelle" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ひらめきを編集" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "생각 편집" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "编辑想法" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "編輯想法" } }
+      }
+    },
+    "thought_detail_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Funken" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Spark" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Chispa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Étincelle" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ひらめき" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "생각" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "想法详情" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "想法詳情" } }
+      }
+    },
     "about_footer": {
       "extractionState": "manual",
       "localizations": {

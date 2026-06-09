@@ -18,6 +18,6 @@ struct NiannianApp: App {
             ContentView()
                 .onAppear { Haptic.prepare() }
         }
-        .modelContainer(for: Reminder.self)
+        .modelContainer(for: [Reminder.self, Thought.self])
     }
 }

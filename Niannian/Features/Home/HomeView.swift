@@ -88,6 +88,9 @@ struct HomeView: View {
             }
             Spacer()
             HStack(spacing: 2) {
+                NavigationLink { ThoughtListView() } label: {
+                    Image(systemName: "bolt").font(.system(size: 21)).foregroundStyle(ColorTokens.textSecondary).padding(6)
+                }
                 NavigationLink { AnniversaryListView() } label: {
                     Image(systemName: "gift").font(.system(size: 21)).foregroundStyle(ColorTokens.textSecondary).padding(6)
                 }
