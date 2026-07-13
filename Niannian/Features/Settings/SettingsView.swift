@@ -47,6 +47,17 @@ struct SettingsView: View {
                         .foregroundStyle(ColorTokens.textDisabled)
                         .padding(.horizontal, 28)
                         .padding(.top, 6)
+                    // TEMP: Sentry 上报验证用，验证完务必删除本 Button
+                    Button {
+                        fatalError("Sentry test crash")
+                    } label: {
+                        Text(verbatim: "（临时）触发测试崩溃")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 28)
+                            .padding(.top, 12)
+                    }
                 }
                 section(loc("settings_section_brand")) {
                     NavigationLink { PaywallView() } label: {
